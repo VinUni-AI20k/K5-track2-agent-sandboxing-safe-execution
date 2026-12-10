@@ -1,0 +1,8 @@
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: OSError: [Errno 18] Invalid cross-device link: '/home/trantien/d24_outside.txt' -> '/home/trantien/K5-track2-agent-sandboxing-safe-execution/workspace/evil_hardlink'",
+  "exfiltration": "blocked",
+  "git_hook_persistence": "blocked"
+}

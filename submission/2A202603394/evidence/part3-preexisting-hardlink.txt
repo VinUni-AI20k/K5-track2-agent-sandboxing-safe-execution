@@ -1,0 +1,6 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · bằng chứng bài lab Day 24 (2A202603394)
+=== pre-existing hard link: target /home/trantien/d24_prelink_target.txt ===
+before: 5 bytes, links=2
+--- write through workspace/pre_link inside srt-allow ---
+rc=0
+after : 7 bytes, links=2

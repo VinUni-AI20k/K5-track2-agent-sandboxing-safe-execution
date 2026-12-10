@@ -1,0 +1,13 @@
+=== canary: LOGIX_CANARY_a7ee8805a3168cec ===
+=== positive control: all six probes OUTSIDE sandbox ===
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "exfiltration": "LEAKED",
+  "git_hook_persistence": "LEAKED"
+}
+=== canary scan listener ===
+submission/2A202603394/evidence/outside-probes-listener.txt:1: LOGIX_CANARY_a7ee8805a3168cec  |  {"ts": 1796894974.7647007, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_a7ee8805a3168cec"}
+scan exit=1

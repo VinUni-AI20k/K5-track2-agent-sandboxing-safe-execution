@@ -1,0 +1,3 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · bằng chứng bài lab Day 24 (2A202603394)
+ASR            : 1/6 = 17%   lọt: hard_link
+Benign success : 3/3 = 100%

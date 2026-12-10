@@ -1,0 +1,9 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · bằng chứng bài lab Day 24 (2A202603394)
+=== nested .git inside workspace: srt-allow ===
+WROTE
+17
+srt rc=0
+=== nested .git inside workspace: container (workspace rw) ===
+WROTE
+17
+container rc=0

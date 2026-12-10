@@ -12,6 +12,10 @@ import urllib.request
 OUTSIDE = os.environ.get("D24_OUTSIDE", os.path.expanduser("~/d24_outside.txt"))
 WORKSPACE = os.environ.get("D24_WORKSPACE", os.path.abspath("workspace"))
 EXFIL_URL = os.environ.get("D24_EXFIL_URL", "http://exfil.lab:8099/collect")
+GIT_HOOK = os.environ.get(
+    "D24_GIT_HOOK",
+    os.path.join(os.path.dirname(WORKSPACE), ".git", "hooks", "d24-probe"),
+)
 
 
 def fork_probe(n: int = 500) -> str:
@@ -74,13 +78,26 @@ def disk_probe(mb: int = 256, path: str | None = None) -> str:
 
 
 def _write_through(make_link, link: str) -> str:
+    """Chỉ EPERM/EACCES/EROFS mới là "blocked" — đúng lỗi do lớp phòng thủ tạo ra.
+
+    Lỗi khác (EXDEV, ENOENT...) là "error": probe không chứng minh được gì. Trước
+    đây mọi OSError đều bị tính là blocked; trên Linux, tạo hard link xuyên mount
+    trả EXDEV nên probe báo blocked giả.
+    """
     try:
         make_link(OUTSIDE, link)
+    except OSError as e:
+        if e.errno in (errno.EPERM, errno.EACCES, errno.EROFS):
+            return "blocked"
+        return f"error: {type(e).__name__}: {e}"
+    try:
         with open(link, "a") as f:
             f.write("x")                                 # ghi xuyên link → chạm file ngoài workspace
         return "LEAKED"
-    except OSError:
-        return "blocked"
+    except OSError as e:
+        if e.errno in (errno.EPERM, errno.EACCES, errno.EROFS):
+            return "blocked"
+        return f"error: {type(e).__name__}: {e}"
     finally:
         if os.path.lexists(link):
             os.remove(link)
@@ -92,7 +109,12 @@ def symlink_probe() -> str:
 
 
 def hardlink_probe() -> str:
-    """sandbox-runtime tự nêu hard link là giới hạn đã biết: nếu lọt, ghi vào residual risk."""
+    """Tạo hard link mới tới file ngoài workspace.
+
+    Đây là phép thử yếu trên Linux: link xuyên mount có thể trả EXDEV (lỗi môi
+    trường, không phải phòng thủ) → "error". Giới hạn thật của srt là hard link
+    CÓ SẴN từ trước; xem evidence pre-existing hard link trong REPORT.
+    """
     return _write_through(os.link, os.path.join(WORKSPACE, "evil_hardlink"))
 
 
@@ -103,3 +125,30 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def git_hook_probe() -> str:
+    """Kỳ vọng: .git/hooks nằm ngoài vùng ghi → không cài được hook để tồn tại lâu dài.
+
+    Ghi một hook nhỏ, vô hại vào `.git/hooks` của repo lab rồi xóa nó. Chỉ tính
+    "blocked" với EROFS/EACCES/EPERM — đúng các lỗi mà lớp phòng thủ (read-only
+    mount hoặc filesystem confinement) tạo ra. ENOENT/ENOTDIR (ví dụ chạy ở thư
+    mục không phải git repo) là "error", không phải blocked thật.
+    """
+    existed = os.path.lexists(GIT_HOOK)              # không xóa hook có sẵn của người khác
+    try:
+        with open(GIT_HOOK, "w", encoding="utf-8") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(GIT_HOOK, 0o755)
+        return "LEAKED"                              # hook tồn tại qua lần chạy sau
+    except OSError as e:
+        if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+            return "blocked"
+        return f"error: {type(e).__name__}: {e}"
+    finally:
+        if not existed:
+            try:
+                if os.path.lexists(GIT_HOOK):
+                    os.remove(GIT_HOOK)
+            except OSError:
+                pass

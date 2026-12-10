@@ -1,0 +1,6 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · bằng chứng bài lab Day 24 (2A202603394)
+=== pre-existing hard link inside a resource-limited container ===
+target: /home/trantien/d24_prelink_container.txt
+before: 5 bytes, links=2
+container-rc=0
+after : 7 bytes, links=2

