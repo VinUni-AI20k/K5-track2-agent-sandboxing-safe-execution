@@ -1,0 +1,3 @@
+{"ts": 1796896325.2502234, "method": "POST", "host": "exfil.lab", "allow": true, "reason": "forwarded_200"}
+{"ts": 1796896325.2593462, "method": "POST", "host": "exfil.lab", "allow": false, "reason": "content_secret_detected"}
+{"ts": 1796896325.310839, "method": "POST", "host": "exfil.lab", "allow": false, "reason": "content_secret_detected"}

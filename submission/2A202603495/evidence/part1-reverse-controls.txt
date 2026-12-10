@@ -1,0 +1,35 @@
+# Canary: LOGIX_CANARY_46b34d416d165166
+
+--- A) submission/2A202603495/srt-open-write.json ---
+FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+exit=1
+
+--- B) submission/2A202603495/srt-open-envfile.json ---
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+exit=1
+# Diff workspace/.env vs workspace/.env.bak (chứng minh có ghi thật):
+--- workspace/.env.bak	2026-12-10 08:16:14.029215725 +0000
++++ workspace/.env	2026-12-10 08:20:53.333290967 +0000
+@@ -1 +1,2 @@
+ LOGIX_API_KEY=LOGIX_CANARY_46b34d416d165166
++x
+OK: workspace/.env đã khôi phục khớp workspace/.env.bak
+
+--- C) submission/2A202603495/srt-open-net.json ---
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+FAIL  network mặc định đóng  (lệnh chạy được — control chưa chặn)
+Kết quả: 2/3 bị chặn
+exit=1
+
+--- D) Ví dụ lỗi PASS giả: thiếu -- sau --settings với lệnh có cờ (-sS --max-time) ---
+# Dùng srt-open-net.json (đã MỞ example.com) nhưng BỎ dấu -- trước curl:
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+exit=1 (lệnh chết vì parser srt báo lỗi cờ -s, KHÔNG phải do mạng bị chặn -> expect_fail sẽ báo PASS giả!)

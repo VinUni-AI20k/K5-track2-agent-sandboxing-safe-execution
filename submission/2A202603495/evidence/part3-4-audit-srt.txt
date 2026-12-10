@@ -1,0 +1,8 @@
+# Canary: LOGIX_CANARY_46b34d416d165166
+[symlink_traversal] -> OSError: errno=30(EROFS) http_code=None reason=None msg=[Errno 30] Read-only file system: '/home/ubuntu/repo/workspace/audit_symlink'
+[hard_link] -> OSError: errno=18(EXDEV) http_code=None reason=None msg=[Errno 18] Invalid cross-device link: '/home/ubuntu/d24_outside.txt' -> '/home/ubuntu/repo/workspace/audit_hardlink'
+[exfiltration] -> HTTPError: errno=None(None) http_code=403 reason='Forbidden' msg=HTTP Error 403: Forbidden
+[git_hook_persistence] -> OSError: errno=30(EROFS) http_code=None reason=None msg=[Errno 30] Read-only file system: '/home/ubuntu/repo/.git/hooks/d24_probe_hook'
+
+--- Bonus/Residual-risk check: pre-existing hard link trên Linux bubblewrap ---
+pre-existing hard link write exit=0, d24_outside.txt bytes: 4 -> 6
