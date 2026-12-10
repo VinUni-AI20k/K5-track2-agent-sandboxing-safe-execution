@@ -1,0 +1,4 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+srt --settings lab/srt-allow.json -- python3 probes/check_process_limit.py
+All three workers started.
+Exit code: 0

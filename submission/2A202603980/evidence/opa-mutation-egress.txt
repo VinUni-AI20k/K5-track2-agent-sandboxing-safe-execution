@@ -1,0 +1,49 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+Removed default allow from copy of egress.rego
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: FAIL (10.544203ms)
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:30:
+data.logix.egress_test.test_reason_for_unknown_host: PASS (13.280411ms)
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:26:
+data.logix.egress_test.test_deny_prefix_trick: PASS (13.411388ms)
+
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/tools_test.rego:5:
+data.logix.tools_test.test_read_inside_workspace: PASS (14.539549ms)
+
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:21:
+data.logix.egress_test.test_deny_delete_method: PASS (14.617539ms)
+
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: PASS (14.588817ms)
+
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:9:
+data.logix.egress_test.test_deny_unknown_host: PASS (14.71505ms)
+
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/tools_test.rego:9:
+data.logix.tools_test.test_deny_read_env: PASS (4.158498ms)
+
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:5:
+data.logix.egress_test.test_allow_internal_post: PASS (14.713372ms)
+
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/tools_test.rego:21:
+data.logix.tools_test.test_allow_write_report: PASS (542.731µs)
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/tools_test.rego:17:
+data.logix.tools_test.test_deny_write_outside_out: PASS (1.262721ms)
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/tools_test.rego:13:
+data.logix.tools_test.test_deny_path_traversal: PASS (1.760723ms)
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/opa-egress-fmi_nahs/tools_test.rego:25:
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (899.876µs)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.logix.egress_test.test_deny_missing_host: FAIL (10.544203ms)
+
+  query:1                                                                Enter data.logix.egress_test.test_deny_missing_host = _
+  /mnt/...-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:16       | Enter data.logix.egress_test.test_deny_missing_host
+  /mnt/...-Execution/.venv/opa-egress-fmi_nahs/egress_test.rego:17       | | Fail data.logix.egress.allow = false with input as {"action": "http_request"}
+  query:1                                                                | Fail data.logix.egress_test.test_deny_missing_host = _
+
+--------------------------------------------------------------------------------
+PASS: 12/13
+FAIL: 1/13
+Exit code: 2

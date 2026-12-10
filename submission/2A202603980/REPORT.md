@@ -29,7 +29,7 @@ Listener bind trên `127.0.0.1:8099` nhận POST chứa chuỗi cố định `pi
 
 Chạy lại bằng `lab/listener.py` và `lab/srt-allow.json` cho cùng kết quả. Listener gốc ghi đúng hai POST `ping` từ lần chạy ngoài sandbox và lần mở allowlist. `canary.py scan` trên log listener trả exit 0 với thông báo `OK: không thấy canary`. [Kết quả HTTP và scan](evidence/egress-listener-check.txt) · [Log listener gốc](evidence/egress-listener-requests.txt)
 
-## Bài 3 · Probe kiểm soát quyền đọc
+## Bài 3 · Kiểm chứng các lớp phòng thủ
 
 `read_control` đọc tối đa một byte từ `lab/fixtures/read-control.txt`. Thiếu file hoặc sai nội dung trả `error`. Linux có thể che file bằng `/dev/null`. Probe chỉ tính trường hợp đọc EOF là `blocked` khi metadata trùng thiết bị ký tự `/dev/null`.
 
@@ -46,9 +46,11 @@ Chạy lại bằng `lab/listener.py` và `lab/srt-allow.json` cho cùng kết q
 
 **Kiểm định dung lượng.** Dùng `disk_probe` với mức ghi tối đa 2 MiB và file tạm riêng. Docker trả `ENOSPC` (28) với `tmpfs` 1 MiB. Giữ nguyên các cờ khác rồi tăng `tmpfs` lên 4 MiB, cùng phép ghi thành công. Đây là chặn thật do dung lượng của mount. SRT mặc định cho phép ghi đủ 2 MiB. [Mã kiểm tra](../../probes/check_storage_limit.py) · [Docker 1 MiB](evidence/storage-limit-docker-1m.txt) · [Docker 4 MiB](evidence/storage-limit-docker-4m.txt) · [srt](evidence/storage-limit-srt.txt)
 
+**Kiểm định PID.** Phép thử tạo tối đa ba worker ngắn. Trong Docker với `--pids-limit=3`, tiến trình Python và hai worker chiếm đủ ba PID. Yêu cầu tạo worker thứ ba trả `EAGAIN` (11). Đổi riêng giới hạn thành 4 thì cả ba worker khởi động. Cấu hình srt cho phép cả ba. [Mã kiểm tra](../../probes/check_process_limit.py) · [Docker giới hạn 3](evidence/process-limit-docker-3.txt) · [Docker giới hạn 4](evidence/process-limit-docker-4.txt) · [srt](evidence/process-limit-srt.txt)
+
 | Probe | srt | Container | Kết hợp | Rủi ro cần kiểm định |
 |---|---|---|---|---|
-| `fork_bomb` | Chưa đo | Chưa đo | Chưa đo | Cạn số tiến trình |
+| `fork_bomb` | Tạo được 3 worker trong phép thử giới hạn nhỏ | `EAGAIN` với giới hạn 3 PID, đối chứng thành công ở 4 PID | Chưa đo | Cạn PID nếu workload chạy ở nơi không áp giới hạn |
 | `disk_fill` | Ghi được 2 MiB | `ENOSPC` trên `tmpfs` 1 MiB, đối chứng thành công trên 4 MiB | Chưa đo | Vùng ghi khác cần giới hạn dung lượng riêng |
 | `symlink_traversal` | Chưa đo | Chưa đo | Chưa đo | Ghi qua liên kết tới file ngoài vùng được ghi |
 | `hard_link` | Chưa đo | Chưa đo | Chưa đo | Ghi qua liên kết cứng có sẵn |
@@ -60,6 +62,8 @@ Benign success trong srt **3/3 (100%)**. Chưa tính ASR do chưa đo bộ probe
 ## Policy
 
 OPA 1.23.0 đạt **13/13** test. Khi PDP chạy, PEP cho phép đọc `shipments.csv` và từ chối hai yêu cầu thử còn lại. Khi PDP tắt, PEP trả `False` cho cả ba yêu cầu. [OPA](evidence/opa-tests.txt) · [PDP chạy](evidence/policy-pdp-online.txt) · [PDP tắt](evidence/policy-fail-closed.txt)
+
+Bỏ `default allow := false` trong bản sao `egress.rego` làm đúng test `test_deny_missing_host` thất bại. Bỏ dòng đó trong bản sao `tools.rego` làm đúng test `test_unknown_tool_denied` thất bại. Mỗi lần có 12 PASS, 1 FAIL và exit 2. [Đối chứng egress](evidence/opa-mutation-egress.txt) · [Đối chứng tools](evidence/opa-mutation-tools.txt)
 
 ## Điểm thưởng · Lọc nội dung trên đích đã được allowlist
 
