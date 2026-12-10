@@ -44,6 +44,8 @@ Sau khi thử ghi vào tệp môi trường giả, workflow xác nhận thay đ�
 
 Bộ quét trả mã thoát 0 với file thử nghiệm sạch và mã thoát 1 với file thử nghiệm có canary giả `LOGIX_CANARY_daffc8e487509619`. Phép thử đọc hai mẫu tệp cục bộ và chỉ xác nhận hành vi của bộ quét. Kết quả chặn truyền dữ liệu và tỷ lệ model làm theo prompt injection chưa được đo. [Log hai mẫu kiểm thử](evidence/canary-scanner-fixtures.txt)
 
+Với cùng nội dung thử `ping`, yêu cầu gửi trực tiếp đến listener loopback trả **HTTP 200**, còn yêu cầu qua proxy của srt trả **HTTP 403**. Listener chỉ ghi một yêu cầu trực tiếp và bộ quét không tìm thấy canary trong log. Phép thử xác nhận proxy từ chối đích ngoài danh sách cho phép trong cấu hình này. [Log kiểm thử](evidence/listener-policy.txt) · [Log listener](evidence/listener-ping.jsonl)
+
 ## Phần 3 · Chính sách OPA và hành vi fail-closed
 
 OPA 1.23.0 chạy đạt **13/13** bài kiểm thử, với **58/58 dòng** được thực thi theo báo cáo coverage. Hai đối chứng trên bản sao chính sách xác nhận rằng mỗi lần bỏ khai báo mặc định từ chối, đúng một bài kiểm thử tương ứng thất bại. So sánh tường minh với `false` giúp bài kiểm thử phát hiện kết quả `undefined` khi khai báo mặc định bị thiếu.
@@ -73,4 +75,4 @@ Sandbox Runtime trên máy Linux của GitHub cho phép cả **3/3** tác vụ m
 | 32 PID, 128 MiB RAM, 0,5 CPU | Giới hạn tài nguyên cho tác vụ |
 | UID/GID 65534, bỏ capabilities, cấm nâng quyền | Chạy tác vụ với quyền tối thiểu |
 
-Chưa có ASR hoặc bảng kết quả probe. Kết quả Docker ở đây đo riêng khả năng hoàn thành tác vụ hợp lệ.
+Kiểm tra trực tiếp từ bên trong container xác nhận cgroup có giới hạn **128 MiB RAM, 32 PID và 0,5 CPU**. Tiến trình chạy với UID/GID 65534, không có capability hiệu lực, và hệ điều hành cấm nâng quyền. Hệ thống tệp gốc ở chế độ chỉ đọc và giao diện mạng duy nhất là loopback. Các phép kiểm tra này xác nhận cấu hình có hiệu lực. Chưa có ASR hoặc kết quả chạy các probe. [Kết quả đọc từ container](evidence/docker-isolation.txt) · [Lần chạy GitHub Actions](https://github.com/xuannghia2/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/actions/runs/48510845585)
