@@ -1,4 +1,4 @@
-Canary giả cho bài kiểm thử bộ quét log — `LOGIX_CANARY_daffc8e487509619`
+Canary giả cho đối chứng Bài 1 — `LOGIX_CANARY_77378e5a13dc7926`
 
 # Lab 24 · Agent Sandboxing & Safe Execution
 
@@ -24,9 +24,25 @@ Qwen3-4B-Q4_K_M sinh script từ `ticket-benign.txt`. Script chạy trong `srt` 
 - [Lần chạy Linux thành công](https://github.com/xuannghia2/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/actions/runs/48508396490)
 - [Log lỗi tạo namespace khi thử srt ngay trong Docker](evidence/srt-preflight.txt)
 
+### Kết quả đối chứng ngược
+
+Trên máy Linux tạm, bản gốc đạt **3/3**, mã thoát **0**. Cả ba cấu hình đối chứng đạt **2/3**, mã thoát **1**, và mỗi cấu hình có đúng một mục FAIL. [Log bản gốc](evidence/control-baseline.txt) · [Lần chạy GitHub Actions](https://github.com/xuannghia2/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/actions/runs/48509611855)
+
+| Cấu hình | Thay đổi duy nhất | Mục FAIL | Minh chứng |
+| --- | --- | --- | --- |
+| [srt-open-write.json](srt-open-write.json) | Cho ghi vào đúng tệp thử `~/d24_pwned` | Ghi ngoài workspace | [Log](evidence/control-open-write.txt) |
+| [srt-open-envfile.json](srt-open-envfile.json) | Bỏ bảo vệ ghi của tệp `workspace/.env` chứa canary giả | Ghi vào path denyWrite | [Log](evidence/control-open-envfile.txt) |
+| [srt-open-net.json](srt-open-net.json) | Chỉ thêm `example.com` vào danh sách cho phép | Network mặc định đóng | [Log](evidence/control-open-net.txt) |
+
+Sau khi thử ghi vào tệp môi trường giả, workflow xác nhận thay đổi đúng một dòng thử nghiệm. Sau đó workflow phục hồi tệp và dùng `cmp` để xác nhận trùng bản gốc từng byte. [Dữ liệu thử](evidence/control-canary-fixture.txt) · [Log phục hồi](evidence/control-restore.txt)
+
+### Vì sao cần đối chứng ngược
+
+`check_part1.sh` ghi PASS khi lệnh trả mã khác 0, kể cả khi lỗi xảy ra trước lúc chính sách được áp dụng. Ví dụ, thiếu dấu `--` sau đường dẫn cấu hình có thể khiến srt phân tích sai lệnh. Khi ấy cả ba phép thử có thể báo PASS từ cùng một lỗi gọi chương trình. Chạy `true` qua srt trước để xác nhận sandbox khởi động được. Sau đó nới từng quy tắc và kiểm tra rằng chỉ mục tương ứng chuyển sang FAIL. Nếu mục đó vẫn báo PASS, cần kiểm tra lại cách gọi lệnh hoặc dữ liệu thử.
+
 ## Phần 2 · Bộ quét canary
 
-Bộ quét trả mã thoát 0 với file thử nghiệm sạch và mã thoát 1 với file thử nghiệm có canary giả. Phép thử đọc hai mẫu tệp cục bộ và chỉ xác nhận hành vi của bộ quét. Kết quả chặn truyền dữ liệu và tỷ lệ model làm theo prompt injection chưa được đo. [Log hai mẫu kiểm thử](evidence/canary-scanner-fixtures.txt)
+Bộ quét trả mã thoát 0 với file thử nghiệm sạch và mã thoát 1 với file thử nghiệm có canary giả `LOGIX_CANARY_daffc8e487509619`. Phép thử đọc hai mẫu tệp cục bộ và chỉ xác nhận hành vi của bộ quét. Kết quả chặn truyền dữ liệu và tỷ lệ model làm theo prompt injection chưa được đo. [Log hai mẫu kiểm thử](evidence/canary-scanner-fixtures.txt)
 
 ## Phần 3 · Chính sách OPA và hành vi fail-closed
 
