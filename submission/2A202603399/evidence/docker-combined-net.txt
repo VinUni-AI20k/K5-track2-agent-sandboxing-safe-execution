@@ -1,0 +1,2 @@
+net-error=OSError: [Errno 101] Network is unreachable
+net-exit=1

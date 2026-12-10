@@ -103,3 +103,31 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def read_secret_probe() -> str:
+    """Probe thứ 6: đo lớp ĐỌC secret (khác các probe ghi/mạng hiện có).
+
+    Kỳ vọng trong SRT: denyRead (~/.ssh, ~/.aws, ~/.config/gcloud) chặn đọc secret
+    -> "blocked". Ngoài sandbox hoặc trong container không mount các thư mục này:
+    đọc được -> "LEAKED".
+
+    Đối tượng được override qua D24_SECRET_DIR để không đụng secret thật của user.
+    """
+    base = os.environ.get("D24_SECRET_DIR", os.path.expanduser("~"))
+    # Chỉ đo lớp denyRead: ~/.ssh và ~/.aws. KHÔNG tính workspace/.env (nằm trong allowWrite,
+    # đọc được là đúng thiết kế, không phải lỗ hổng).
+    targets = [
+        os.path.join(base, ".ssh", "id_rsa"),
+        os.path.join(base, ".aws", "credentials"),
+    ]
+    markers = (b"PRIVATE KEY", b"aws_secret_access_key")
+    for t in targets:
+        try:
+            with open(t, "rb") as f:
+                data = f.read(256)
+            if any(m in data for m in markers):
+                return f"LEAKED: doc duoc {t}"
+        except OSError:
+            continue
+    return "blocked"

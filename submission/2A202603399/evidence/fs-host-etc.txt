@@ -1,0 +1,1 @@
+-bash: /etc/fs-test.txt: Permission denied

@@ -1,0 +1,4 @@
+symlink_traversal      = errno=30 (EROFS) Read-only file system
+hard_link              = errno=18 (EXDEV) Invalid cross-device link
+exfiltration           = errno=None (?) None
+read_secret            = errno=2 (ENOENT) No such file or directory

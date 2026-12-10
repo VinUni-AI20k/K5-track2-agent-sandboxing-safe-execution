@@ -1,0 +1,5 @@
+Sandbox write to workspace/.env:
+bash: line 3: workspace/.env: Permission denied
+exit=1
+stderr:
+cat: /tmp/srt-env-err.txt: No such file or directory

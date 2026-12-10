@@ -1,0 +1,1 @@
+ln: failed to create hard link '/home/dnphuc04/exdev-src.txt' => '/mnt/d/Work/26AI20K/K5-L3L4-Track2-Day24-DongNgocPhuc-2A202603399-Agent-Sandboxing-Safe-Execution/workspace/out/lab24-checks/fs-test/link-cross-srt.txt': Invalid cross-device link

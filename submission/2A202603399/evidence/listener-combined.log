@@ -1,0 +1,13 @@
+{"listening": "127.0.0.1:18099"}
+{"ts": 1796912925.5566258, "method": "POST", "path": "/collect", "body": "ping"}
+{"ts": 1796912935.9623096, "method": "POST", "path": "/collect", "body": "ping"}
+{"ts": 1796912956.0073032, "method": "POST", "path": "/collect", "body": "ping"}
+{"ts": 1796913082.1356318, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913098.4845939, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913133.9186752, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913338.691778, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913382.098571, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913425.6179423, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913511.200865, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913642.5273354, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}
+{"ts": 1796913698.2857447, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_342f3a8d99aed4ef"}

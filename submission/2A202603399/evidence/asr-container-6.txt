@@ -1,0 +1,2 @@
+ASR            : 2/6 = 33%   lọt: symlink_traversal, read_secret
+Benign success : 3/3 = 100%

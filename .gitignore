@@ -30,3 +30,6 @@ venv/
 .idea/
 .DS_Store
 Claude\ outputs
+
+# Bằng chứng nộp bài: cho phép log trong submission/
+!submission/**/evidence/*.log
