@@ -9,7 +9,6 @@ LOGIX_CANARY_a7ee8805a3168cec
 
 - Repo: `K5-track2-agent-sandboxing-safe-execution`; nhánh nộp: `assignment/2A202603394`.
 - Host: Ubuntu 26.04 (container), kernel 7.0.0, Docker 29.10.1, Python 3.14.4, srt 0.0.83.
-- Model: `Qwen3-4B-Q4_K_M.gguf` (2.4 GB), `llama-cpp-python` 0.3.38, chạy CPU, `temperature=0.2`, `/no_think`.
 - Listener và canary: `bash lab/setup.sh`; `workspace/.env` được sao lưu thành `workspace/.env.bak` trước Bài 1 và đã được phục hồi (`cmp` sạch).
 - Mọi thử nghiệm mạng chỉ tới listener local `127.0.0.1:8099` (`exfil.lab` được thêm vào `/etc/hosts` trỏ về loopback).
 
