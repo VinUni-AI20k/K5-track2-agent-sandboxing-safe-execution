@@ -109,6 +109,20 @@ Wrapper chỉ thêm `network.allowAllUnixSockets=true` vào bản sao tạm củ
       > evidence/container-probes-6.json
     # tương tự cho probes/diagnose.py, lab/benign_check.py --no-sandbox
 
+    # đối chứng blocked giả: chạy container bằng root + --cap-drop=ALL (KHÔNG --user)
+    # -> symlink tạo trong workspace bị EACCES vì mất CAP_DAC_OVERRIDE, không phải policy
+    docker run --rm --network=none --read-only \
+      --tmpfs /tmp:rw,size=64m,noexec,nosuid,nodev \
+      --cap-drop=ALL --security-opt=no-new-privileges \
+      --pids-limit=128 --memory=512m --cpus=1 \
+      -v "$PWD:/work:ro" -v "$PWD/workspace:/work/workspace:rw" \
+      -v "$HOME/d24_outside.txt:/outside/d24_outside.txt:ro" \
+      -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace \
+      -e D24_FILL_PATH=/tmp/d24_fill.bin \
+      -e D24_EXFIL_URL=http://127.0.0.1:8099/collect \
+      -w /work python:3.12-slim python3 probes/diagnose.py \
+      > evidence/container-root-false-eacces.txt
+
     # srt + cgroup limit
     SRT_LIMITS=1 srt --settings lab/srt-allow.json -- \
       python3 probes/run_probes.py "$LOGIX_API_KEY" > evidence/combined-probes-6.json

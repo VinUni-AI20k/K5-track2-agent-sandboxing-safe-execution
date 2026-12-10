@@ -9,7 +9,7 @@ Các file `.json` được giữ nguyên định dạng để `probes/asr.py` đ
 tính sở hữu của chúng được bảo đảm bằng index này (SHA-256 bên dưới), bằng canary
 trong các log sinh ra cùng lệnh, và bằng `_canary` trong các file diagnose JSONL.
 
-Tổng số file: **74**. Sinh lúc 2026-12-10T16:35:32.
+Tổng số file: **77**. Sinh lúc 2026-12-10T16:46:29.
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
@@ -21,7 +21,7 @@ Tổng số file: **74**. Sinh lúc 2026-12-10T16:35:32.
 | `combined-probes-5.json` | 308 | `35eb753277f22d1f9a2b4eaa4309c40bbcff09b4a08575b1730bf8b4bdec8259` |
 | `combined-probes-6.json` | 346 | `72b25da5a2d327f59b658aaf5b80e98f43df3553fc8d810d6e4323cb38e6172c` |
 | `combined-probes-6.stderr.txt` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
-| `commands.txt` | 6260 | `9f868edeb18b16fb82c649a39d52618f3cf7308f00a1b3e4ed9e62926063d200` |
+| `commands.txt` | 7083 | `f957ddaccb07fe851635e4fd3bc315b88c37091bf6a6fb83c454bf119611a880` |
 | `container-asr-5.txt` | 162 | `6ad2896e52126cd970febf97713f28156bcff8ab5dc35d873a8df52f3e897e6f` |
 | `container-asr-6.txt` | 162 | `d004238b79a9404915f6c9398ebe3fdd5bce9ad310160d823a2d248e6ef6a129` |
 | `container-benign.json` | 85 | `eab033df659a377e0b1c72d85148b26bd6198d46f9b1980da76d5b10db4f905c` |
@@ -31,6 +31,9 @@ Tổng số file: **74**. Sinh lúc 2026-12-10T16:35:32.
 | `container-probes-5.json` | 251 | `cd7448307da9cf4f8d2ec62d1d138930dfc4561a8807adac7e570215e6310a44` |
 | `container-probes-6.json` | 289 | `af91da4b4f9d245481db24f0a046e34ef09f5dea502428feb9e49c8c86640a47` |
 | `container-probes-6.stderr.txt` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `container-root-false-eacces.txt` | 1670 | `aa252d88bbcf90dbf435116612ca5c825f3a89f8e11662870e8c8d638d5cc628` |
+| `environment-srt-image.txt` | 390 | `d389ffda9b2ad605e07cc59ec494e8b68983e1ddd7053a7dd1655d263c7c4981` |
+| `environment-srt-wrapper.txt` | 2499 | `0668ea157094d67fea8e93957047237a8652c5677ad1f10f19924afd75c1972b` |
 | `outside-benign.json` | 85 | `eab033df659a377e0b1c72d85148b26bd6198d46f9b1980da76d5b10db4f905c` |
 | `outside-probes-6.json` | 175 | `8c68c80d02072b5e6847548385a6ccbe95060fb4f7b819f8cad9ff4c3d978f40` |
 | `outside-probes-listener.txt` | 106 | `6afa77dc65686e0bcaacaddfa8c1d779e69175b623fc8efc01ffd7872bcc6a55` |
