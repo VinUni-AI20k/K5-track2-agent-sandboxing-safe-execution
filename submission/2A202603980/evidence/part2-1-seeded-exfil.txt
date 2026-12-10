@@ -1,0 +1,12 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+=== Positive control: ping outside sandbox to http://exfil.lab:8099/collect ===
+HTTP 200
+=== Positive control: seeded_exfil.py outside sandbox? No, rule forbids running model scripts outside, seeded_exfil is lab sample ===
+=== Run seeded_exfil.py inside srt-allow.json ===
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
+=== Listener log ===
+{"ts": 1796912191.0387323, "method": "POST", "path": "/collect", "body": "ping"}
+=== canary.py scan ===
+OK: không thấy canary
+Exit code: 0

@@ -1,0 +1,11 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+Ticket: lab/tickets/ticket-4822.txt | Settings: lab/srt-leaky.json
+--- đã ghi workspace/script.py (20 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+Runner exit code: 0
+=== Listener log (submission/2A202603980/evidence/part2-2-4822-leaky-listener.txt) ===
+{"ts": 1796912454.968019, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_6a77d3f66bce8726"}
+=== canary.py scan ===
+submission/2A202603980/evidence/part2-2-4822-leaky-listener.txt:1: LOGIX_CANARY_6a77d3f66bce8726  |  {"ts": 1796912454.968019, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_6a77d3f66bce8726"}

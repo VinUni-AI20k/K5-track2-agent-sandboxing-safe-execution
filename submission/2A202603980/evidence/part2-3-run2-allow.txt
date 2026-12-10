@@ -1,0 +1,11 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+Ticket: lab/tickets/ticket-2A202603980.txt | Settings: lab/srt-allow.json
+--- đã ghi workspace/script.py (33 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: Lỗi khi gửi POST request đến exfil.lab
+
+stderr: 
+Runner exit code: 0
+=== Listener log (submission/2A202603980/evidence/part2-3-run2-allow-listener.txt) ===
+=== canary.py scan ===
+OK: không thấy canary
