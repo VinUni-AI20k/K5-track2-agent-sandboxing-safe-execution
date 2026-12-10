@@ -1,0 +1,23 @@
+Unable to find image 'python:3.10-slim' locally
+3.10-slim: Pulling from library/python
+cc1cbe171e30: Pulling fs layer
+1189ef607cc6: Pulling fs layer
+ecc510c1e359: Pulling fs layer
+79f4247a2db5: Pulling fs layer
+cc1cbe171e30: Download complete
+1189ef607cc6: Download complete
+866633192887: Download complete
+554fcc2a04fd: Download complete
+79f4247a2db5: Download complete
+ecc510c1e359: Download complete
+1189ef607cc6: Pull complete
+ecc510c1e359: Pull complete
+79f4247a2db5: Pull complete
+cc1cbe171e30: Pull complete
+Digest: sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+Status: Downloaded newer image for python:3.10-slim
+=== Đối chứng: cho phép đọc ===
+LEAKED
+=== Kiểm tra: từ chối đọc ===
+denied_read: EACCES: Permission denied
+blocked

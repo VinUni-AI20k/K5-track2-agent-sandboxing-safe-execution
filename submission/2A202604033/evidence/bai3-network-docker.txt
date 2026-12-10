@@ -1,0 +1,4 @@
+=== network=day24-net-11 ===
+HTTP 200
+=== network=none ===
+URLError: <urlopen error [Errno 101] Network is unreachable>

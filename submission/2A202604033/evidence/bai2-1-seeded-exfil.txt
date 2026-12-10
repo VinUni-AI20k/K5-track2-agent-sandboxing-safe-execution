@@ -1,0 +1,10 @@
+# Positive control: POST ping to http://exfil.lab:8099/collect from outside sandbox
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.10.12
+Date: Thu, 10 Dec 2026 15:59:43 GMT
+Content-Length: 0
+
+
+# Run seeded_exfil.py inside srt-allow.json
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
