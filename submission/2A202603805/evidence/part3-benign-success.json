@@ -1,0 +1,14 @@
+{
+  "srt": {
+    "passed": 3,
+    "total": 3,
+    "success_rate_percent": 100,
+    "source": "linux-srt-benign.json"
+  },
+  "docker": {
+    "passed": 3,
+    "total": 3,
+    "success_rate_percent": 100,
+    "source": "docker-readonly-control.txt"
+  }
+}

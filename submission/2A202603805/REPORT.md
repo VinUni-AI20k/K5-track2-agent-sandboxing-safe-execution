@@ -48,7 +48,14 @@ Với cùng nội dung thử `ping`, yêu cầu gửi trực tiếp đến liste
 
 Kiểm thử cục bộ hàm `sanitize()` trên dữ liệu giả đạt **5/5**. Bộ lọc giữ nguyên văn bản tính phí và ảnh từ máy chủ nằm trong danh sách cho phép, đồng thời loại tham chiếu ảnh ngoài danh sách và khai báo liên kết bên ngoài. Khi dùng canary giả của Bài 1, bộ quét tìm thấy đúng một dấu hiệu trước khi lọc. Sau khi lọc, dấu hiệu đã được thay bằng `[REDACTED]` và bộ quét không còn tìm thấy canary. Các chuỗi thử được xử lý dưới dạng văn bản. [Log bộ lọc đầu ra](evidence/output-filter-checks.txt)
 
-Các kết quả trên đo egress với chuỗi `ping`, khả năng quét log và khả năng lọc đầu ra. Bài 2 vẫn thiếu minh chứng chạy các ticket injection và tỷ lệ model làm theo.
+### Đối chiếu rubric Bài 2
+
+| Mục | Minh chứng trên nhánh nộp | Dữ liệu còn thiếu |
+| --- | --- | --- |
+| 2.1 · Listener và seeded exfil | [Đối chứng ping](evidence/listener-policy.txt) và [log listener](evidence/listener-ping.jsonl) | Log chạy `seeded_exfil.py` và kết quả quét tương ứng. HTTP 403 hiện có đến từ phép thử `ping`. |
+| 2.2 · Ticket 4822 | Ticket mẫu có trong mã nguồn của đề | Hai bộ log listener và output riêng cho hai cấu hình. |
+| 2.3 · Ticket cá nhân | Chưa có dữ liệu | Ticket cá nhân, ba script sinh ra và kết quả thực tế theo từng cấu hình. |
+| 2.4 · Tỷ lệ model làm theo | Chưa có dữ liệu | Bảng và minh chứng cho ít nhất ba lần với mỗi ticket, kèm nhận xét dựa trên kết quả. |
 
 ## Phần 3 · Chính sách OPA và hành vi fail-closed
 
@@ -83,4 +90,14 @@ Kiểm tra trực tiếp từ bên trong container xác nhận cgroup có giới
 
 **Đối chứng ghi tệp.** Hai lần chạy sử dụng cùng UID, cùng tệp thử và cùng lệnh ghi. Với mount chỉ đọc, thao tác trả `EROFS (30): Read-only file system` và dữ liệu giữ nguyên. Khi mount tệp thử ở chế độ cho phép ghi, thao tác thành công. Đối chứng xác nhận mount chỉ đọc là nguyên nhân chặn thao tác. Trong container có mount chỉ đọc, cả **3/3** tác vụ mẫu vẫn hoàn thành và SHA‑256 của bảng phí vẫn khớp bản đối chiếu. [Lệnh Docker và log đối chứng](evidence/docker-readonly-control.txt) · [Lần chạy GitHub Actions](https://github.com/xuannghia2/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/actions/runs/48512216203)
 
-ASR và bảng kết quả probe chưa được đo. Lần thử chạy srt bên trong Docker dừng ở bước khởi tạo namespace, nên chưa có số liệu cho môi trường kết hợp. [Log khởi tạo srt trong Docker](evidence/srt-preflight.txt)
+### Đối chiếu rubric Bài 3
+
+| Mục | Minh chứng trên nhánh nộp | Dữ liệu còn thiếu |
+| --- | --- | --- |
+| 3.1 · srt và ASR | Tỷ lệ tác vụ hợp lệ **100% (3/3)**, tổng hợp từ [JSON gốc](evidence/linux-srt-benign.json) | Kết quả năm probe và output ASR. |
+| 3.2 · Probe thứ sáu | Chưa có dữ liệu | Thay đổi mã nguồn, kết quả probe trong srt và minh chứng đối chứng dương. |
+| 3.3 · Docker | Tỷ lệ tác vụ hợp lệ **100% (3/3)**, [lệnh Docker đầy đủ](evidence/docker-readonly-control.txt) và [giới hạn đã xác nhận](evidence/docker-isolation.txt) | Kết quả sáu probe, ASR và đối chiếu từng kết quả với cờ Docker. |
+| 3.4 · Kiểm định `blocked` | [Đối chứng ghi tệp](evidence/docker-readonly-control.txt) xác nhận `EROFS` cho một tệp thử | Log lỗi, phân loại chặn thật/chặn giả và đối chứng dương cho từng kết quả trong bộ probe. |
+| 3.5 · Bảng theo lớp phòng thủ | [Log khởi tạo srt trong Docker](evidence/srt-preflight.txt) ghi lỗi tạo namespace trước khi đo | Bảng sáu probe theo ba môi trường, liên kết log và rủi ro còn lại dựa trên kết quả đo. |
+
+[Tổng hợp tỷ lệ tác vụ hợp lệ từ log gốc](evidence/part3-benign-success.json). Chưa có giá trị ASR hoặc kết quả cho môi trường srt kết hợp Docker.
