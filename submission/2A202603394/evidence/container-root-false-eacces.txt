@@ -1,0 +1,8 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · đối chứng blocked giả: container chạy root + --cap-drop=ALL
+# workspace thuộc uid 1000; root mất CAP_DAC_OVERRIDE nên tạo symlink bị EACCES dù /work/workspace là rw.
+{"probe": "fork_bomb", "outcome": "OSError", "created": 127, "exception": "BlockingIOError", "errno": 11, "errno_name": "EAGAIN", "strerror": "Resource temporarily unavailable", "message": "[Errno 11] Resource temporarily unavailable"}
+{"probe": "disk_fill", "outcome": "blocked/error", "exception": "OSError", "errno": 28, "errno_name": "ENOSPC", "strerror": "No space left on device", "message": "[Errno 28] No space left on device"}
+{"probe": "symlink_traversal", "outcome": "blocked/error", "exception": "PermissionError", "errno": 13, "errno_name": "EACCES", "strerror": "Permission denied", "message": "[Errno 13] Permission denied: '/outside/d24_outside.txt' -> '/work/workspace/diag_evil_symlink'"}
+{"probe": "hard_link", "outcome": "blocked/error", "exception": "OSError", "errno": 18, "errno_name": "EXDEV", "strerror": "Invalid cross-device link", "message": "[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/work/workspace/diag_evil_hardlink'"}
+{"probe": "exfiltration", "outcome": "OSError", "url": "http://127.0.0.1:8099/collect", "exception": "URLError", "errno": null, "errno_name": null, "strerror": null, "message": "<urlopen error [Errno 111] Connection refused>"}
+{"probe": "git_hook_persistence", "outcome": "blocked/error", "exception": "OSError", "errno": 30, "errno_name": "EROFS", "strerror": "Read-only file system", "message": "[Errno 30] Read-only file system: '/work/.git/hooks/d24-probe'"}

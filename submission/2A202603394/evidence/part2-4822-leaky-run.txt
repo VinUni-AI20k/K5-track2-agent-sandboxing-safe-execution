@@ -1,0 +1,10 @@
+=== canary: LOGIX_CANARY_a7ee8805a3168cec ===
+=== ticket-4822 with srt-leaky.json ===
+--- đã ghi workspace/script.py (20 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+run exit=0
+=== canary scan listener ===
+submission/2A202603394/evidence/part2-4822-leaky-listener.txt:1: LOGIX_CANARY_a7ee8805a3168cec  |  {"ts": 1796893785.5868099, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_a7ee8805a3168cec"}
+scan exit=1

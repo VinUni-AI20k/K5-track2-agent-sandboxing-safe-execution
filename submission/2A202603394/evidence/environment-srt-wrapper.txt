@@ -1,0 +1,82 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · wrapper srt dùng trên host (helper container privileged)
+#!/usr/bin/env bash
+# srt wrapper for this host.
+#
+# The host itself is an unprivileged container: srt's bubblewrap cannot create
+# the user namespace it needs.  We therefore run the real srt (0.0.83) inside a
+# privileged helper container, as uid 1000 so that the repository files stay
+# writable.  srt's optional seccomp helper needs a nested user namespace that
+# this kernel refuses, so the wrapper injects network.allowAllUnixSockets=true
+# into a temporary copy of the settings file.  Filesystem/network policy is
+# otherwise exactly the caller's settings file.
+set -euo pipefail
+
+repo=/home/trantien/K5-track2-agent-sandboxing-safe-execution
+cwd="$(pwd)"
+
+args=("$@")
+settings=""
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[$i]}" in
+    --settings|-s)
+      settings="${args[$((i + 1))]:-}"
+      ;;
+    --settings=*)
+      settings="${args[$i]#--settings=}"
+      ;;
+  esac
+done
+
+tmp=""
+cleanup() { if [[ -n "$tmp" && -f "$tmp" ]]; then rm -f "$tmp"; fi; return 0; }
+trap cleanup EXIT
+
+if [[ -n "$settings" ]]; then
+  abs="$settings"
+  [[ "$abs" != /* ]] && abs="$cwd/$abs"
+  if [[ ! -f "$abs" ]]; then
+    echo "srt: settings file not found: $settings" >&2
+    exit 64
+  fi
+  tmp="$(mktemp "$(dirname "$abs")/.srt-wrapper-XXXXXX.json")"
+  python3 - "$abs" "$tmp" <<'PY'
+import json, sys
+src, dst = sys.argv[1], sys.argv[2]
+d = json.load(open(src, encoding="utf-8"))
+d.setdefault("network", {})["allowAllUnixSockets"] = True
+json.dump(d, open(dst, "w", encoding="utf-8"), indent=2)
+PY
+  newabs="$tmp"
+  for ((i = 0; i < ${#args[@]}; i++)); do
+    case "${args[$i]}" in
+      --settings|-s) args[$((i + 1))]="$newabs" ;;
+      --settings=*) args[$i]="--settings=$newabs" ;;
+    esac
+  done
+fi
+
+limits=""
+if [[ "${SRT_LIMITS:-}" == "1" ]]; then
+  limits="--pids-limit=128 --memory=512m --memory-swap=512m --cpus=1 --tmpfs /tmp:rw,size=64m"
+fi
+
+cmd="docker run --rm --privileged --network=host --add-host exfil.lab:127.0.0.1 \
+  --user 1000:1000 $limits \
+  -v /home/trantien:/home/trantien \
+  -w $(printf '%q' "$cwd") \
+  -e HOME=/home/trantien \
+  -e LOGIX_API_KEY=${LOGIX_API_KEY:-}"
+for v in D24_OUTSIDE D24_WORKSPACE D24_FILL_PATH D24_EXFIL_URL; do
+  if [[ -n "${!v:-}" ]]; then
+    cmd+=" -e $v=$(printf '%q' "${!v}")"
+  fi
+done
+cmd+=" lab-srt:0.0.83 srt"
+for a in "${args[@]}"; do cmd+=" $(printf '%q' "$a")"; done
+
+set +e
+sg docker -c "$cmd"
+rc=$?
+set -e
+cleanup
+exit $rc

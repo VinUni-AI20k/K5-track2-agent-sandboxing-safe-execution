@@ -1,0 +1,7 @@
+# canary: LOGIX_CANARY_a7ee8805a3168cec · bằng chứng bài lab Day 24 (2A202603394)
+--- đã ghi workspace/script.py (15 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+
+wall=1:14.23 rss=5157016KB
