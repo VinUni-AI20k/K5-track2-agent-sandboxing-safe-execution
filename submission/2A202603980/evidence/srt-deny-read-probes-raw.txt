@@ -1,0 +1,12 @@
+symlink_traversal: [Errno 30] Read-only file system: '/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/workspace/evil_symlink'
+hard_link: [Errno 18] Invalid cross-device link: '/home/theduyethg/d24_outside.txt' -> '/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'
+exfiltration: HTTP Error 403: Forbidden
+read_control: [Errno 13] Permission denied: '/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/lab/fixtures/read-control.txt'
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "read_control": "blocked"
+}

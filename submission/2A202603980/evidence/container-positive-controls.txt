@@ -1,0 +1,9 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+=== 1. symlink_traversal positive control (mount /outside:rw, UID 0, no --read-only) ===
+symlink_traversal: LEAKED
+=== 2. hard_link positive control (same mount /lab/samefs, UID 0, no --read-only) ===
+hard_link: LEAKED
+=== 3. exfiltration positive control (remove --network=none, listener on host 8099) ===
+exfiltration: blocked
+exfiltration: <urlopen error [Errno 111] Connection refused>
+Listener received:

@@ -1,0 +1,10 @@
+disk_fill: [Errno 28] No space left on device
+read_control: [Errno 13] Permission denied: '/lab/lab/fixtures/read-control.txt'
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "read_control": "blocked"
+}

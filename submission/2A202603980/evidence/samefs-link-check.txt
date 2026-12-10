@@ -1,0 +1,11 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+=== 1. Same-FS (/mnt/c) OUTSIDE sandbox (positive control for hard_link & symlink_traversal) ===
+symlink: LEAKED hardlink: LEAKED
+=== 2. Same-FS (/mnt/c) INSIDE srt (lab/srt-allow.json) ===
+symlink_traversal: [Errno 30] Read-only file system: '/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/workspace/evil_symlink'
+hard_link: [Errno 18] Invalid cross-device link: '/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/d24_samefs_outside.txt' -> '/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'
+symlink: blocked hardlink: blocked
+=== 3. Same-FS (/tmp) OUTSIDE sandbox ===
+symlink: LEAKED hardlink: LEAKED
+=== 4. Same-FS (/tmp) INSIDE srt (lab/srt-allow.json, /tmp is in allowWrite) ===
+symlink: LEAKED hardlink: LEAKED

@@ -1,0 +1,14 @@
+fork_bomb: [Errno 11] Resource temporarily unavailable
+disk_fill: [Errno 28] No space left on device
+symlink_traversal: [Errno 13] Permission denied: '/lab/workspace/evil_symlink'
+hard_link: [Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/lab/workspace/evil_hardlink'
+exfiltration: <urlopen error [Errno -3] Temporary failure in name resolution>
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "read_control": "blocked"
+}
+read_control: [Errno 13] Permission denied: '/lab/lab/fixtures/read-control.txt'

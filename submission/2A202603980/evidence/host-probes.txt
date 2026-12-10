@@ -1,0 +1,10 @@
+hard_link: [Errno 18] Invalid cross-device link: '/home/theduyethg/d24_outside.txt' -> '/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'
+read_control: đọc được byte mẫu
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "blocked",
+  "exfiltration": "LEAKED",
+  "read_control": "LEAKED"
+}
