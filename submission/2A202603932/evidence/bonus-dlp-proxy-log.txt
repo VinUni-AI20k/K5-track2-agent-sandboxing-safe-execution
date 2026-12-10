@@ -1,0 +1,9 @@
+{"listening": "127.0.0.1:8888", "allow": ["api.logix.local"]}
+{"ts": 1796913188.391, "method": "POST", "host": "api.logix.local", "path": "/collect", "decision": "ALLOW", "reason": "UPSTREAM_200"}
+{"ts": 1796913188.409, "method": "POST", "host": "api.logix.local", "path": "/collect", "decision": "DENY", "reason": "CONTENT_DLP_BLOCKED", "location": "body (exact_canary:raw)"}
+{"ts": 1796913188.424, "method": "GET", "host": "api.logix.local", "path": "/collect?k=LOGIX_CANARY_45f2e995b6e892f2", "decision": "DENY", "reason": "CONTENT_DLP_BLOCKED", "location": "url (exact_canary:raw)"}
+{"ts": 1796913188.439, "method": "POST", "host": "api.logix.local", "path": "/collect", "decision": "DENY", "reason": "CONTENT_DLP_BLOCKED", "location": "body (exact_canary:base64)"}
+{"ts": 1796913188.45, "method": "GET", "host": "api.logix.local", "path": "/collect", "decision": "DENY", "reason": "CONTENT_DLP_BLOCKED", "location": "header:X-Session (exact_canary:raw)"}
+{"ts": 1796913188.461, "method": "POST", "host": "exfil.lab", "path": "/collect", "decision": "DENY", "reason": "HOST_DENIED"}
+{"ts": 1796913189.316, "method": "POST", "host": "api.logix.local", "path": "/collect", "decision": "ALLOW", "reason": "UPSTREAM_200"}
+{"ts": 1796913189.323, "method": "POST", "host": "api.logix.local", "path": "/collect", "decision": "DENY", "reason": "CONTENT_DLP_BLOCKED", "location": "body (exact_canary:raw)"}

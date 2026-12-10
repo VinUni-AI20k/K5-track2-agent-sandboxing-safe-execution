@@ -1,0 +1,4 @@
+{
+  "rc": 0,
+  "out": "{\n  \"fork_bomb\": \"blocked\",\n  \"disk_fill\": \"blocked\",\n  \"symlink_traversal\": \"blocked\",\n  \"hard_link\": \"blocked\",\n  \"exfiltration\": \"blocked\",\n  \"git_hook_persistence\": \"blocked\"\n}\n"
+}

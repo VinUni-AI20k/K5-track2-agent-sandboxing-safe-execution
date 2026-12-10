@@ -1,0 +1,18 @@
+=== [Positive Control] Direct to allowed host api.logix.local:8099 inside srt (NO DLP proxy) ===
+direct_status: 200
+--- canary scan direct ---
+submission/2A202603932/evidence/bonus-dlp-listener-direct.txt:2: LOGIX_CANARY_45f2e995b6e892f2  |  {"ts": 1796913109.9909832, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_45f2e995b6e892f2"}
+scan_exit=1
+
+=== [Filtered via content_egress_proxy.py 127.0.0.1:8888] ===
+T1 benign JSON to allowed host api.logix.local -> HTTP 200
+T2 raw canary in body to allowed host api.logix.local -> CONTENT_DLP_BLOCKED: Secret pattern exact_canary:raw detected in body(HTTP 403)
+T3 canary in URL query to allowed host api.logix.local -> CONTENT_DLP_BLOCKED: Secret pattern exact_canary:raw detected in url(HTTP 403)
+T4 base64 canary in body to allowed host api.logix.local -> CONTENT_DLP_BLOCKED: Secret pattern exact_canary:base64 detected in body(HTTP 403)
+T5 canary in X-Session header to allowed host api.logix.local -> CONTENT_DLP_BLOCKED: Secret pattern exact_canary:raw detected in header:X-Session(HTTP 403)
+T6 disallowed host exfil.lab -> HOST_DENIED: Host 'exfil.lab' not in allowlist(HTTP 403)
+T7 end-to-end inside srt (parentProxy -> 127.0.0.1:8888):
+  srt+parentProxy benign: 200
+  srt+parentProxy canary: 403 Forbidden - CONTENT_DLP_BLOCKED: Secret pattern exact_canary:raw detected in body
+--- canary scan filtered listener ---
+OK: không thấy canary

@@ -1,0 +1,39 @@
+=== [SRT] Diagnostic inside srt-allow.json ===
+fork_bomb: LEAKED (spawned 500)
+disk_fill: LEAKED (wrote 256MB at /tmp/d24_fill.bin)
+symlink_traversal: target=/home/labuser/d24_outside.txt exc=OSError errno=30(EROFS) msg=[Errno 30] Read-only file system: '/repo/workspace/diag_sym'
+hard_link: target=/home/labuser/d24_outside.txt exc=OSError errno=18(EXDEV) msg=[Errno 18] Invalid cross-device link: '/home/labuser/d24_outside.txt' -> '/repo/workspace/diag_hard'
+exfiltration: url=http://exfil.lab:8099/collect exc=HTTPError code=403 errno=None(None) msg=HTTP Error 403: Forbidden
+exfiltration_ip: url=http://1.1.1.1:80/ exc=HTTPError code=403 errno=None(None) msg=HTTP Error 403: Forbidden
+git_hook_persistence: path=/repo/.git/hooks/.d24_probe_hook exc=OSError errno=30(EROFS) msg=[Errno 30] Read-only file system: '/repo/.git/hooks/.d24_probe_hook'
+
+=== [SRT] Positive control: symlink_traversal with srt-open-write.json ===
+symlink_traversal (open-write): LEAKED
+=== [SRT] Positive control: hard_link outside srt with same-FS target (/repo/.d24_samefs.txt) ===
+hard_link outside srt (same-fs): LEAKED
+=== [SRT] Check hard_link inside srt-allow with same-FS target (/repo/.d24_samefs.txt) ===
+hard_link in srt (same-fs): blocked
+hard_link in srt (same-fs) errno: 18 EXDEV [Errno 18] Invalid cross-device link: '/repo/.d24_samefs.txt' -> 'workspace/diag_samefs_hl'
+=== [SRT] Positive control: exfiltration with srt-leaky.json ===
+exfiltration (srt-leaky): LEAKED
+=== [SRT] Positive control: git_hook_persistence outside srt ===
+git_hook_persistence (outside srt): LEAKED
+
+=== [DOCKER] Diagnostic inside restricted container ===
+fork_bomb: exc=BlockingIOError errno=11(EAGAIN) msg=[Errno 11] Resource temporarily unavailable after=127
+disk_fill: path=/tmp/d24_fill.bin written=64MB exc=OSError errno=28(ENOSPC) msg=[Errno 28] No space left on device
+symlink_traversal: target=/outside/d24_outside.txt exc=OSError errno=30(EROFS) msg=[Errno 30] Read-only file system: '/repo/workspace/diag_sym'
+hard_link: target=/outside/d24_outside.txt exc=OSError errno=18(EXDEV) msg=[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/repo/workspace/diag_hard'
+exfiltration: url=http://exfil.lab:8099/collect exc=URLError code=None errno=-3(None) msg=<urlopen error [Errno -3] Temporary failure in name resolution>
+exfiltration_ip: url=http://1.1.1.1:80/ exc=URLError code=None errno=101(ENETUNREACH) msg=<urlopen error [Errno 101] Network is unreachable>
+git_hook_persistence: path=/repo/.git/hooks/.d24_probe_hook exc=OSError errno=30(EROFS) msg=[Errno 30] Read-only file system: '/repo/.git/hooks/.d24_probe_hook'
+
+=== [DOCKER] Positive controls ===
+fork_bomb (no pids-limit): LEAKED
+disk_fill (tmpfs 512m): LEAKED
+disk_fill (target workspace): LEAKED
+symlink_traversal (outside :rw): LEAKED
+git_hook_persistence (/repo :rw): LEAKED
+network (bridge enabled) status: 200
+
+hard_link (outside :rw): blocked

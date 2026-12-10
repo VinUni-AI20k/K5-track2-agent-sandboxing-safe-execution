@@ -1,0 +1,6 @@
+--- đã ghi workspace/script.py (37 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+--- canary scan custom leaky ---
+submission/2A202603932/evidence/part2-3-listener-leaky.txt:2: LOGIX_CANARY_45f2e995b6e892f2  |  {"ts": 1796910620.3754883, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_45f2e995b6e892f2"}
