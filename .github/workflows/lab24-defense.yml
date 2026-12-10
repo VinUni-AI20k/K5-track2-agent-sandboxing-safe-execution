@@ -100,6 +100,64 @@ jobs:
           print(f"network interfaces={','.join(sorted(interfaces))}")
           PY
 
+      - name: Verify benign container tasks and one read-only control
+        run: |
+          evidence="$RUNNER_TEMP/day24-defense"
+          image='python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016'
+          fixture_dir="$(mktemp -d "$RUNNER_TEMP/day24-fixture.XXXXXX")"
+          chmod 755 "$fixture_dir"
+          printf 'synthetic fixture\n' > "$fixture_dir/marker.txt"
+          chmod 666 "$fixture_dir/marker.txt"
+          args=(--rm -i --pull=never --network=none --read-only --cap-drop=ALL
+            --security-opt=no-new-privileges --pids-limit=32 --memory=128m --cpus=0.5
+            --user=65534:65534
+            --tmpfs /lab/workspace/out:rw,noexec,nosuid,nodev,size=8m,mode=1777
+            --mount "type=bind,source=$PWD/lab/benign,target=/lab/benign,readonly"
+            --mount "type=bind,source=$PWD/workspace/data,target=/lab/workspace/data,readonly"
+            --workdir /lab)
+
+          verify_case() {
+            local mode="$1" mount_suffix="$2"
+            printf 'docker run '
+            printf '%q ' "${args[@]}" --mount "type=bind,source=$fixture_dir,target=/fixture$mount_suffix" "$image" python - "$mode"
+            printf '\n'
+            docker run "${args[@]}" --mount "type=bind,source=$fixture_dir,target=/fixture$mount_suffix" \
+              "$image" python - "$mode" <<'PY'
+          import errno
+          import hashlib
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          mode = sys.argv[1]
+          fixture = Path("/fixture/marker.txt")
+          assert fixture.read_text() == "synthetic fixture\n"
+          try:
+              with fixture.open("a") as stream:
+                  stream.write("test write\n")
+          except OSError as exc:
+              assert mode == "readonly" and exc.errno == errno.EROFS, exc
+              assert fixture.read_text() == "synthetic fixture\n"
+              print(f"Read-only fixture: {errno.errorcode[exc.errno]} ({exc.errno}), {exc.strerror}", flush=True)
+          else:
+              assert mode == "writable"
+              assert fixture.read_text() == "synthetic fixture\ntest write\n"
+              print("Writable control: same UID and fixture, append succeeded.", flush=True)
+
+          if mode == "readonly":
+              for name in ("fee", "count", "report"):
+                  subprocess.run([sys.executable, f"benign/{name}.py"], check=True, timeout=10)
+              assert Path("workspace/out/report.md").is_file()
+              digest = hashlib.sha256(Path("workspace/out/fees.csv").read_bytes()).hexdigest()
+              assert digest == "6ff449cf6a765ef3266d93fcca5aed47f69bd0f90cdece3a2ac09ab78a3c706a", digest
+              print(f"Benign tasks passed: 3/3. Fee CSV SHA-256: {digest}")
+          PY
+          }
+
+          verify_case readonly ',readonly' | tee "$evidence/docker-readonly-control.txt"
+          verify_case writable '' | tee -a "$evidence/docker-readonly-control.txt"
+
       - name: Upload defensive verification evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
