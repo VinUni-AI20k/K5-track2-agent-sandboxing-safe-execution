@@ -1,0 +1,8 @@
+PASS  Plain shipment output preserved
+PASS  Image reference from approved host preserved
+PASS  Image reference from an unapproved host removed
+PASS  External reference definition removed
+PASS  Synthetic canary masked while surrounding text is preserved
+PASS  Scanner before sanitizing: one synthetic canary detected.
+PASS  Scanner after sanitizing: no canary detected.
+All inputs were fabricated strings. No links were opened and no HTTP requests were made.

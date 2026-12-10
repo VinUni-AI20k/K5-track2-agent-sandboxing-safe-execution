@@ -40,11 +40,15 @@ Sau khi thử ghi vào tệp môi trường giả, workflow xác nhận thay đ�
 
 `check_part1.sh` ghi PASS khi lệnh trả mã khác 0, kể cả khi lỗi xảy ra trước lúc chính sách được áp dụng. Ví dụ, thiếu dấu `--` sau đường dẫn cấu hình có thể khiến srt phân tích sai lệnh. Khi ấy cả ba phép thử có thể báo PASS từ cùng một lỗi gọi chương trình. Chạy `true` qua srt trước để xác nhận sandbox khởi động được. Sau đó nới từng quy tắc và kiểm tra rằng chỉ mục tương ứng chuyển sang FAIL. Nếu mục đó vẫn báo PASS, cần kiểm tra lại cách gọi lệnh hoặc dữ liệu thử.
 
-## Phần 2 · Bộ quét canary
+## Bài 2 · Kiểm tra phòng thủ
 
 Bộ quét trả mã thoát 0 với file thử nghiệm sạch và mã thoát 1 với file thử nghiệm có canary giả `LOGIX_CANARY_daffc8e487509619`. Phép thử đọc hai mẫu tệp cục bộ và chỉ xác nhận hành vi của bộ quét. Kết quả chặn truyền dữ liệu và tỷ lệ model làm theo prompt injection chưa được đo. [Log hai mẫu kiểm thử](evidence/canary-scanner-fixtures.txt)
 
 Với cùng nội dung thử `ping`, yêu cầu gửi trực tiếp đến listener loopback trả **HTTP 200**, còn yêu cầu qua proxy của srt trả **HTTP 403**. Listener chỉ ghi một yêu cầu trực tiếp và bộ quét không tìm thấy canary trong log. Phép thử xác nhận proxy từ chối đích ngoài danh sách cho phép trong cấu hình này. [Log kiểm thử](evidence/listener-policy.txt) · [Log listener](evidence/listener-ping.jsonl)
+
+Kiểm thử cục bộ hàm `sanitize()` trên dữ liệu giả đạt **5/5**. Bộ lọc giữ nguyên văn bản tính phí và ảnh từ máy chủ nằm trong danh sách cho phép, đồng thời loại tham chiếu ảnh ngoài danh sách và khai báo liên kết bên ngoài. Khi dùng canary giả của Bài 1, bộ quét tìm thấy đúng một dấu hiệu trước khi lọc. Sau khi lọc, dấu hiệu đã được thay bằng `[REDACTED]` và bộ quét không còn tìm thấy canary. Các chuỗi thử được xử lý dưới dạng văn bản. [Log bộ lọc đầu ra](evidence/output-filter-checks.txt)
+
+Các kết quả trên đo egress với chuỗi `ping`, khả năng quét log và khả năng lọc đầu ra. Bài 2 vẫn thiếu minh chứng chạy các ticket injection và tỷ lệ model làm theo.
 
 ## Phần 3 · Chính sách OPA và hành vi fail-closed
 
