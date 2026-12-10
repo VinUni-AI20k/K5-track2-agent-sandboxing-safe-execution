@@ -1,0 +1,25 @@
+# Canary: LOGIX_CANARY_46b34d416d165166
+
+--- Positive control 1: fork_bomb WITHOUT --pids-limit ---
+fork_bomb (no pids-limit): LEAKED
+
+--- Positive control 2: disk_fill WITH --tmpfs /tmp:rw,size=512m ---
+disk_fill (tmpfs 512m): LEAKED
+
+--- Positive control 3: symlink_traversal WITHOUT --read-only ---
+symlink_traversal (no read-only): LEAKED
+
+--- Positive control 4a: hard_link WITHOUT --read-only (still separate tmpfs mount -> EXDEV!) ---
+hard_link (no read-only, diff mount): blocked
+
+--- Positive control 4b: hard_link on SAME writable mount (/tmp/outside.txt + /tmp/ws) ---
+hard_link (same mount): LEAKED
+
+--- Positive control 5: exfiltration WITHOUT --network=none (bridge network to 172.17.0.2:8099) ---
+exfiltration (bridge net): LEAKED
+# Listener log on 172.17.0.2:8099 after positive control:
+{"listening": "0.0.0.0:8099"}
+{"ts": 1796891168.1086283, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_46b34d416d165166"}
+
+--- Positive control 6: git_hook_persistence WITH writable .git/hooks (copy in /tmp) ---
+git_hook_persistence (writable hooks): LEAKED

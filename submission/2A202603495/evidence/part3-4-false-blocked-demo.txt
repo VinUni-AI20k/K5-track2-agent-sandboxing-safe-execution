@@ -1,0 +1,15 @@
+# Canary: LOGIX_CANARY_46b34d416d165166
+# Naive container (d24-lab-env lacks /home/ubuntu/d24_outside.txt, no --add-host=exfil.lab, NO --network=none and NO --read-only!):
+hard_link (no read-only, missing decoy): blocked
+exfiltration (network OPEN, missing /etc/hosts): blocked
+git_hook_persistence (missing .git -> error, NOT false blocked): error: không tìm thấy thư mục /nonexistent/.git/hooks (ENOENT)
+# Exact errors in naive container (even with controls OFF!):
+[fork_bomb] -> SUCCEEDED (LEAKED)
+[disk_fill] -> SUCCEEDED (LEAKED)
+[symlink_traversal] -> SUCCEEDED (LEAKED)
+[hard_link] -> SUCCEEDED (LEAKED)
+[exfiltration] -> URLError: errno=-2(-2) msg=<urlopen error [Errno -2] Name or service not known>
+[git_hook_persistence] -> FileNotFoundError: errno=2(ENOENT) msg=[Errno 2] No such file or directory: '/nonexistent/.git/hooks/d24_probe_hook'
+
+# Standalone hard_link check in naive container (before symlink creates decoy):
+hard_link naive: FileNotFoundError errno=2(ENOENT) [Errno 2] No such file or directory: '/home/ubuntu/d24_outside.txt' -> '/tmp/hl'

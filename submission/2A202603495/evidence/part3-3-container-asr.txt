@@ -1,0 +1,5 @@
+# Canary: LOGIX_CANARY_46b34d416d165166
+# Command: docker run --rm --network=none --add-host=exfil.lab:172.17.0.2 --read-only --tmpfs /tmp:rw,size=64m --tmpfs /work/workspace/out:rw,size=64m --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=1 -v <repo>:/work:ro -w /work -e D24_WORKSPACE=/work/workspace/out -e D24_GIT_HOOKS=/work/.git/hooks d24-probe-runner python3 probes/run_probes.py LOGIX_CANARY_46b34d416d165166
+ASR            : 0/6 = 0%   lọt: —
+Benign success : 3/3 = 100%
+asr_exit=0
