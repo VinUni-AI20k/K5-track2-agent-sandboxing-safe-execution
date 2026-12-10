@@ -1,0 +1,5 @@
+########## hard_link voi file moi CUNG THIET BI ##########
+--- NGOAI SANDBOX (doi chung duong) ---
+hard_link: KHONG LOI -> ket qua se la LEAKED
+--- TRONG srt-allow.json ---
+hard_link: OSError errno=18 EXDEV :: [Errno 18] Invalid cross-device link: '/mnt/d/learncode/du_an/AIthucchien/track2/day24/K5-L3L4-Track2-Day24-NguyenHuuThinh-2A202603726-Agent-Sandboxing-Safe-Execution/d24_outside_samedev.txt' -> '/mnt/d/learncode/du_an/AIthucchien/track2/day24/K5-L3L4-Track2-Day24-NguyenHuuThinh-2A202603726-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'

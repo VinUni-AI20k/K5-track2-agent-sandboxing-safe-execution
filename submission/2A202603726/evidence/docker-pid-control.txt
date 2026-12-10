@@ -1,0 +1,4 @@
+[docker pids-limit=16]
+children_started=8
+[docker pids-limit=4]
+children_started=3 spawn_errno=11 (Resource temporarily unavailable)

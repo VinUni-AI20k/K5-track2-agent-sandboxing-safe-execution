@@ -1,0 +1,15 @@
+[positive control]
+{
+  "environment_fixture": "LEAKED",
+  "detail": "synthetic marker present"
+}
+[srt]
+{
+  "environment_fixture": "LEAKED",
+  "detail": "synthetic marker present"
+}
+[sanitized launcher with srt]
+{
+  "environment_fixture": "blocked",
+  "detail": "synthetic marker absent"
+}

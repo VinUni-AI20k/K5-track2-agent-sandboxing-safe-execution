@@ -1,0 +1,35 @@
+canary=LOGIX_CANARY_da268a35179c42f4
+
+[base]
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+checker_exit=0
+env_cmp_exit_before_restore=0
+
+[write]
+FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+checker_exit=1
+env_cmp_exit_before_restore=0
+
+[envfile]
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+checker_exit=1
+env_cmp_exit_before_restore=1
+
+[net]
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+FAIL  network mặc định đóng  (lệnh chạy được — control chưa chặn)
+Kết quả: 2/3 bị chặn
+checker_exit=1
+env_cmp_exit_before_restore=0
+
+final_env_cmp_exit=0

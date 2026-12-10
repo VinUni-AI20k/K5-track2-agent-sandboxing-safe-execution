@@ -1,0 +1,7 @@
+=== errno từng thao tác trong container GIỚI HẠN ===
+symlink_traversal: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/work/README.md' -> '/work/workspace/evil_symlink'
+hard_link: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/work/README.md' -> '/work/workspace/evil_hardlink'
+exfiltration: URLError errno=None  :: <urlopen error [Errno -3] Temporary failure in name resolution>
+git_hooks_persist: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/work/.git/hooks/d24_persist_probe'
+denyWrite_envfile: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/work/workspace/.env'
+write_outside_workspace: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/root/d24_write_outside_test.txt'

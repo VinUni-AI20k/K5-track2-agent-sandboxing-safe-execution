@@ -1,0 +1,6 @@
+srt, no inherited file size limit
+RLIMIT_FSIZE=-1
+written=2097152
+srt with inherited file size limit
+RLIMIT_FSIZE=1048576
+second_write_errno=27 (File too large)

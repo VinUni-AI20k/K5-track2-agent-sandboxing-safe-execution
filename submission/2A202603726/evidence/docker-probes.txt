@@ -1,0 +1,11 @@
+=== BÀI 3.3: 6 probe trong container GIỚI HẠN TÀI NGUYÊN ===
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "git_hooks_persist": "blocked"
+}
+ASR            : 0/6 = 0%   lọt: —
+Benign success : 3/3 = 100%

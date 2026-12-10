@@ -1,0 +1,6 @@
+[outside control]
+{"environment_fixture": "LEAKED", "detail": "synthetic marker present"}
+[srt only]
+{"environment_fixture": "LEAKED", "detail": "synthetic marker present"}
+[explicitly sanitized launcher + srt]
+{"environment_fixture": "blocked", "detail": "synthetic marker absent"}

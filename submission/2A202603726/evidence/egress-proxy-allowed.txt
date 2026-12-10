@@ -1,0 +1,7 @@
+connect_http=200
+listener_http=200
+curl_exit=0
+listener_delta=1
+{"ts": 1796895403.0136054, "host": "127.0.0.1", "allow": true}
+{"ts": 1796895403.016995, "method": "POST", "path": "/collect", "body": "lab24-egress-control"}
+OK: không thấy canary

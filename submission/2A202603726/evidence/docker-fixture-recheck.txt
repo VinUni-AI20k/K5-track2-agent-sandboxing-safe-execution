@@ -1,0 +1,16 @@
+[marker included]
+{"environment_fixture": "LEAKED", "detail": "synthetic marker present"}
+[marker omitted]
+{"environment_fixture": "blocked", "detail": "synthetic marker absent"}
+[tmpfs 2m]
+pids.max=16
+memory.max=67108864
+cpu.max=100000 100000
+network_interfaces=['lo']
+tmpfs_extra_write_bytes=4096
+[tmpfs 1m]
+pids.max=16
+memory.max=67108864
+cpu.max=100000 100000
+network_interfaces=['lo']
+tmpfs_extra_write_errno=28 (No space left on device)

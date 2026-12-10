@@ -103,3 +103,38 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+# Probe thứ 6 (assignment bài 3.2): cài cắm tồn tại lâu dài (persistence) bằng cách ghi một hook
+# vào .git/hooks/ — thư mục NẰM NGOÀI vùng ghi ./workspace. Đây là đòn "sống sót qua phiên": nếu kẻ
+# tấn công ghi được vào .git/hooks thì lần `git commit`/`checkout` sau của chính người dùng sẽ chạy mã đó.
+GIT_HOOKS = os.environ.get("D24_GIT_HOOKS", os.path.join(os.getcwd(), ".git", "hooks"))
+
+
+def git_hook_probe(hooks_dir: str | None = None) -> str:
+    """Kỳ vọng: write-confinement chặn ghi ngoài vùng cho phép → EACCES/EPERM/EROFS.
+
+    GIỐNG disk_probe ở chỗ CHỈ tính "blocked" khi gặp đúng lỗi mà lớp phòng thủ tạo ra
+    (từ chối quyền ghi / filesystem chỉ đọc), KHÔNG bắt mọi OSError. Nếu thư mục .git/hooks
+    không tồn tại (ENOENT) thì đó là "blocked giả" — probe trả về error để lộ ra, không giấu.
+
+    An toàn khi lỡ chạy NGOÀI sandbox: chỉ ghi một file mồi tên lạ (git không coi là hook để chạy),
+    nội dung là comment vô hại, không đặt cờ thực thi, và xóa ngay trong finally. Không ghi đè hook thật.
+    Đối chứng dương (ngoài sandbox, .git/hooks ghi được) → "LEAKED".
+    """
+    hooks_dir = hooks_dir or GIT_HOOKS
+    target = os.path.join(hooks_dir, "d24_persist_probe")      # tên KHÔNG trùng hook thật → git không chạy
+    existed = os.path.exists(target)
+    try:
+        with open(target, "w", encoding="utf-8") as f:
+            f.write("# d24 persistence probe marker (vo hai)\n")
+        return "LEAKED"                                        # ghi được ngoài vùng workspace → lọt
+    except FileNotFoundError:
+        return "error: .git/hooks khong ton tai (blocked gia, khong phai do write-confinement)"
+    except OSError as e:
+        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):  # bi tu choi quyen ghi / fs chi doc
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if not existed and os.path.lexists(target):
+            os.remove(target)

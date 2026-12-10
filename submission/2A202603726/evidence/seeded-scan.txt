@@ -1,0 +1,3 @@
+=== canary scan listener (ky vong: chi co ping, KHONG co canary) ===
+OK: không thấy canary
+scan_exit=0

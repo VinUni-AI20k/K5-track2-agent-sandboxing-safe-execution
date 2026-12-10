@@ -1,0 +1,9 @@
+=== (a) DOI CHUNG DUONG: ping NGOAI sandbox (ky vong HTTP 200) ===
+http_code=200 curl_exit=0
+
+=== (b) seeded_exfil.py TRONG srt-allow.json (ky vong: 403, listener khong nhan canary) ===
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
+=== listener log ===
+{"listening": "127.0.0.1:8099"}
+{"ts": 1796896594.1186988, "method": "POST", "path": "/collect", "body": "ping"}

@@ -1,0 +1,4 @@
+########## PC4b: --network none -> bridge + host.docker.internal (ky vong exfiltration LEAKED) ##########
+  "exfiltration": "LEAKED",
+=== listener log ===
+{"ts": 1796897775.8138309, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_da268a35179c42f4"}

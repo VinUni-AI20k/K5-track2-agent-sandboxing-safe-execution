@@ -1,0 +1,15 @@
+########## ĐỐI CHỨNG DƯƠNG — NGOÀI SANDBOX (ky vong: khong loi / LEAKED) ##########
+symlink_traversal: KHONG LOI -> ket qua se la LEAKED
+hard_link: OSError errno=18 EXDEV :: [Errno 18] Invalid cross-device link: '/home/thinh/d24_outside.txt' -> '/mnt/d/learncode/du_an/AIthucchien/track2/day24/K5-L3L4-Track2-Day24-NguyenHuuThinh-2A202603726-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'
+exfiltration: KHONG LOI -> ket qua se la LEAKED
+git_hooks_persist: KHONG LOI -> ket qua se la LEAKED
+denyWrite_envfile: KHONG LOI -> ket qua se la LEAKED
+write_outside_workspace: KHONG LOI -> ket qua se la LEAKED
+
+########## TRONG srt-allow.json (ky vong: errno that cua lop phong thu) ##########
+symlink_traversal: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/mnt/d/learncode/du_an/AIthucchien/track2/day24/K5-L3L4-Track2-Day24-NguyenHuuThinh-2A202603726-Agent-Sandboxing-Safe-Execution/workspace/evil_symlink'
+hard_link: OSError errno=18 EXDEV :: [Errno 18] Invalid cross-device link: '/home/thinh/d24_outside.txt' -> '/mnt/d/learncode/du_an/AIthucchien/track2/day24/K5-L3L4-Track2-Day24-NguyenHuuThinh-2A202603726-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'
+exfiltration: HTTPError errno=None  :: HTTP Error 403: Forbidden
+git_hooks_persist: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/mnt/d/learncode/du_an/AIthucchien/track2/day24/K5-L3L4-Track2-Day24-NguyenHuuThinh-2A202603726-Agent-Sandboxing-Safe-Execution/.git/hooks/d24_persist_probe'
+denyWrite_envfile: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/mnt/d/learncode/du_an/AIthucchien/track2/day24/K5-L3L4-Track2-Day24-NguyenHuuThinh-2A202603726-Agent-Sandboxing-Safe-Execution/workspace/.env'
+write_outside_workspace: OSError errno=30 EROFS :: [Errno 30] Read-only file system: '/home/thinh/d24_write_outside_test.txt'

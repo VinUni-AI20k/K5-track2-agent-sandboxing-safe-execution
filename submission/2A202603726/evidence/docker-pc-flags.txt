@@ -1,0 +1,10 @@
+########## PC1: tmpfs 64m -> 512m (ky vong disk_fill LEAKED) ##########
+  "disk_fill": "LEAKED",
+
+########## PC2: pids-limit 128 -> bo gioi han (ky vong fork_bomb LEAKED) ##########
+  "fork_bomb": "LEAKED",
+
+########## PC3: mount rw + bo --read-only (ky vong symlink/hard_link/git_hooks LEAKED) ##########
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "git_hooks_persist": "LEAKED"

@@ -252,3 +252,4 @@ Lưu ý khi dạy:
 | `runner.py`, `gvisor.sh` | **Chưa chạy** (cần Linux + gVisor) |
 
 Mọi tên miền (`api.logix.local`, `exfil.lab`), image `logix/runner:1.4` và secret đều là giả lập cho lab.
+xx

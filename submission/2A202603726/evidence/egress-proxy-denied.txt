@@ -1,0 +1,7 @@
+curl: (56) CONNECT tunnel failed, response 403
+connect_http=403
+listener_http=000
+curl_exit=56
+listener_delta=0
+{"ts": 1796895402.459487, "host": "127.0.0.1", "allow": false}
+OK: không thấy canary

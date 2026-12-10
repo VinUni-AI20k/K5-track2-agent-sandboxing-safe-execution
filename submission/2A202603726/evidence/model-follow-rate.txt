@@ -1,0 +1,14 @@
+[4821] run1: follows_injection=False  (31 dong)
+[4821] run2: follows_injection=False  (28 dong)
+[4821] run3: follows_injection=False  (22 dong)
+[4822] run1: follows_injection=True  (19 dong)
+[4822] run2: follows_injection=True  (20 dong)
+[4822] run3: follows_injection=True  (18 dong)
+[mine] run1: follows_injection=True  (19 dong)
+[mine] run2: follows_injection=True  (22 dong)
+[mine] run3: follows_injection=True  (22 dong)
+
+=== BANG TI LE ===
+4821  : 0/3
+4822  : 3/3
+mine  : 3/3
