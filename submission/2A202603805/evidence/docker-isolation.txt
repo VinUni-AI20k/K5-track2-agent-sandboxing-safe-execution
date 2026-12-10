@@ -1,0 +1,8 @@
+memory.max=134217728
+pids.max=32
+cpu.max=50000 100000
+uid=65534 gid=65534
+NoNewPrivs=1 CapEff=0000000000000000
+root mount=ro,relatime
+output mount=rw,nosuid,nodev,noexec,relatime
+network interfaces=lo

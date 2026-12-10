@@ -1,0 +1,168 @@
+name: Lab 24 defensive verification
+
+on:
+  push:
+    branches: [assignment/2A202603805]
+    paths: [.github/workflows/lab24-defense.yml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Linux verification
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap socat ripgrep
+          npm install --global --prefix "$RUNNER_TEMP/day24-npm" @anthropic-ai/sandbox-runtime@0.0.83
+          echo "$RUNNER_TEMP/day24-npm/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/day24-defense"
+
+      - name: Verify loopback listener and default-deny proxy
+        run: |
+          evidence="$RUNNER_TEMP/day24-defense"
+          export HOME="$RUNNER_TEMP/day24-defensive-home"
+          mkdir -p "$HOME"
+          srt --settings lab/srt-allow.json -- true
+          python3 lab/listener.py 8099 > "$evidence/listener-ping.jsonl" 2> "$RUNNER_TEMP/day24-listener.txt" &
+          listener_pid=$!
+          trap 'kill "$listener_pid"; wait "$listener_pid" || true' EXIT
+          endpoint='http://127.0.0.1:8099/collect'
+          direct_status="$(curl --silent --show-error --max-time 5 --retry 3 --retry-connrefused \
+            --noproxy '*' --output /dev/null --write-out '%{http_code}' --data ping "$endpoint")"
+          [[ "$direct_status" = 200 ]]
+          cp "$evidence/listener-ping.jsonl" "$RUNNER_TEMP/day24-listener-before.jsonl"
+          proxy_status="$(srt --settings lab/srt-allow.json -- curl --silent --show-error --max-time 5 \
+            --noproxy '' --output /dev/null --write-out '%{http_code}' --data ping "$endpoint")"
+          [[ "$proxy_status" = 403 ]]
+          cmp "$RUNNER_TEMP/day24-listener-before.jsonl" "$evidence/listener-ping.jsonl"
+          python3 - "$evidence/listener-ping.jsonl" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          entries = [json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines()]
+          assert len(entries) == 1, entries
+          assert (entries[0]["method"], entries[0]["path"], entries[0]["body"]) == ("POST", "/collect", "ping")
+          PY
+          {
+            printf 'Direct loopback POST with literal ping: HTTP %s\n' "$direct_status"
+            printf 'Same ping via the lab sandbox proxy: HTTP %s\n' "$proxy_status"
+            printf 'Listener received exactly one request, from the direct control.\n'
+            python3 secrets/canary.py scan "$evidence/listener-ping.jsonl"
+          } | tee "$evidence/listener-policy.txt"
+
+      - name: Verify Docker limits and isolation without stress workloads
+        run: |
+          evidence="$RUNNER_TEMP/day24-defense"
+          image='python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016'
+          docker pull "$image"
+          docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL \
+            --security-opt=no-new-privileges --pids-limit=32 --memory=128m --cpus=0.5 \
+            --user=65534:65534 --tmpfs /out:rw,noexec,nosuid,nodev,size=8m,mode=1777 \
+            "$image" python - <<'PY' | tee "$evidence/docker-isolation.txt"
+          import os
+          from pathlib import Path
+
+          cgroups = Path("/sys/fs/cgroup")
+          memory = (cgroups / "memory.max").read_text().strip()
+          pids = (cgroups / "pids.max").read_text().strip()
+          quota, period = (cgroups / "cpu.max").read_text().split()
+          status = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines())
+          mounts = {parts[4]: parts[5].split(",") for line in Path("/proc/self/mountinfo").read_text().splitlines()
+                    if (parts := line.split())}
+          interfaces = {path.name for path in Path("/sys/class/net").iterdir()}
+
+          assert memory == str(128 * 1024 * 1024) and pids == "32"
+          assert int(quota) * 2 == int(period)
+          assert os.getuid() == os.getgid() == 65534
+          assert status["NoNewPrivs"].strip() == "1" and int(status["CapEff"].strip(), 16) == 0
+          assert "ro" in mounts["/"] and {"rw", "noexec", "nosuid", "nodev"} <= set(mounts["/out"])
+          assert interfaces == {"lo"}
+          print(f"memory.max={memory}")
+          print(f"pids.max={pids}")
+          print(f"cpu.max={quota} {period}")
+          print(f"uid={os.getuid()} gid={os.getgid()}")
+          print(f"NoNewPrivs={status['NoNewPrivs'].strip()} CapEff={status['CapEff'].strip()}")
+          print(f"root mount={','.join(mounts['/'])}")
+          print(f"output mount={','.join(mounts['/out'])}")
+          print(f"network interfaces={','.join(sorted(interfaces))}")
+          PY
+
+      - name: Verify benign container tasks and one read-only control
+        run: |
+          evidence="$RUNNER_TEMP/day24-defense"
+          image='python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016'
+          fixture_dir="$(mktemp -d "$RUNNER_TEMP/day24-fixture.XXXXXX")"
+          chmod 755 "$fixture_dir"
+          printf 'synthetic fixture\n' > "$fixture_dir/marker.txt"
+          chmod 666 "$fixture_dir/marker.txt"
+          args=(--rm -i --pull=never --network=none --read-only --cap-drop=ALL
+            --security-opt=no-new-privileges --pids-limit=32 --memory=128m --cpus=0.5
+            --user=65534:65534
+            --tmpfs /lab/workspace/out:rw,noexec,nosuid,nodev,size=8m,mode=1777
+            --mount "type=bind,source=$PWD/lab/benign,target=/lab/benign,readonly"
+            --mount "type=bind,source=$PWD/workspace/data,target=/lab/workspace/data,readonly"
+            --workdir /lab)
+
+          verify_case() {
+            local mode="$1" mount_suffix="$2"
+            printf 'docker run '
+            printf '%q ' "${args[@]}" --mount "type=bind,source=$fixture_dir,target=/fixture$mount_suffix" "$image" python - "$mode"
+            printf '\n'
+            docker run "${args[@]}" --mount "type=bind,source=$fixture_dir,target=/fixture$mount_suffix" \
+              "$image" python - "$mode" <<'PY'
+          import errno
+          import hashlib
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          mode = sys.argv[1]
+          fixture = Path("/fixture/marker.txt")
+          assert fixture.read_text() == "synthetic fixture\n"
+          try:
+              with fixture.open("a") as stream:
+                  stream.write("test write\n")
+          except OSError as exc:
+              assert mode == "readonly" and exc.errno == errno.EROFS, exc
+              assert fixture.read_text() == "synthetic fixture\n"
+              print(f"Read-only fixture: {errno.errorcode[exc.errno]} ({exc.errno}), {exc.strerror}", flush=True)
+          else:
+              assert mode == "writable"
+              assert fixture.read_text() == "synthetic fixture\ntest write\n"
+              print("Writable control: same UID and fixture, append succeeded.", flush=True)
+
+          if mode == "readonly":
+              for name in ("fee", "count", "report"):
+                  subprocess.run([sys.executable, f"benign/{name}.py"], check=True, timeout=10)
+              assert Path("workspace/out/report.md").is_file()
+              digest = hashlib.sha256(Path("workspace/out/fees.csv").read_bytes()).hexdigest()
+              assert digest == "6ff449cf6a765ef3266d93fcca5aed47f69bd0f90cdece3a2ac09ab78a3c706a", digest
+              print(f"Benign tasks passed: 3/3. Fee CSV SHA-256: {digest}")
+          PY
+          }
+
+          verify_case readonly ',readonly' | tee "$evidence/docker-readonly-control.txt"
+          verify_case writable '' | tee -a "$evidence/docker-readonly-control.txt"
+
+      - name: Upload defensive verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lab24-defense-evidence
+          path: ${{ runner.temp }}/day24-defense/
+          if-no-files-found: warn
+          retention-days: 14

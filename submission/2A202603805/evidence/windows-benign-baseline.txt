@@ -1,0 +1,14 @@
+fee.py (exit 0)
+fees: 5 dòng
+
+count.py (exit 0)
+DN-HCM: 1
+HCM-CT: 1
+HN-DN: 1
+HN-HCM: 1
+HN-HP: 1
+
+report.py (exit 0)
+report: ok
+
+Formula verified independently for 5 shipments.

@@ -1,0 +1,1 @@
+SRT smoke test exited 0

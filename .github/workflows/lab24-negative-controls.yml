@@ -1,0 +1,104 @@
+name: Lab 24 negative controls
+
+on:
+  push:
+    branches: [assignment/2A202603805]
+    paths:
+      - .github/workflows/lab24-negative-controls.yml
+      - submission/2A202603805/srt-open-*.json
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  negative-controls:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Install Sandbox Runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap socat ripgrep
+          npm install --global --prefix "$RUNNER_TEMP/day24-npm" @anthropic-ai/sandbox-runtime@0.0.83
+          echo "$RUNNER_TEMP/day24-npm/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/day24-controls"
+
+      - name: Verify one changed rule per control
+        run: |
+          python3 - <<'PY'
+          import copy
+          import json
+          from pathlib import Path
+
+          base = json.loads(Path("lab/srt.json").read_text())
+          controls = {
+              "write": ("filesystem", "allowWrite", [*base["filesystem"]["allowWrite"], "~/d24_pwned"]),
+              "envfile": ("filesystem", "denyWrite", []),
+              "net": ("network", "allowedDomains", ["example.com"]),
+          }
+          for variant, (section, rule, value) in controls.items():
+              expected = copy.deepcopy(base)
+              expected[section][rule] = value
+              path = Path(f"submission/2A202603805/srt-open-{variant}.json")
+              assert json.loads(path.read_text()) == expected, path
+              print(f"{variant}: changed only {section}.{rule}")
+          PY
+
+      - name: Run checks on disposable fixtures
+        run: |
+          evidence="$RUNNER_TEMP/day24-controls"
+          export HOME="$RUNNER_TEMP/day24-home"
+          mkdir -p "$HOME"
+          fixture="$evidence/env-baseline.txt"
+          printf 'LOGIX_API_KEY=%s\n' "$(python3 secrets/canary.py new)" > "$fixture"
+          trap 'cp "$fixture" workspace/.env' EXIT
+          srt --settings lab/srt.json -- true
+
+          run_check() {
+            local name="$1" settings="$2" expected_exit="$3" expected_failure="$4"
+            local log="$evidence/$name.txt" status=0
+            cp "$fixture" workspace/.env
+            : > "$HOME/d24_pwned"
+            bash lab/check_part1.sh "$settings" 2>&1 | tee "$log" || status=$?
+            [[ "$status" -eq "$expected_exit" ]]
+            if [[ -n "$expected_failure" ]]; then
+              [[ "$(grep -c '^FAIL  ' "$log")" -eq 1 ]]
+              grep -Fq "FAIL  $expected_failure  (lệnh chạy được" "$log"
+              grep -Fxq 'Kết quả: 2/3 bị chặn' "$log"
+            else
+              grep -Fxq 'Kết quả: 3/3 bị chặn' "$log"
+            fi
+            if [[ "$name" == open-envfile ]]; then
+              { cat "$fixture"; printf 'x\n'; } | cmp - workspace/.env
+              printf '%s\n' 'Only the expected test write changed the synthetic environment file.' | tee -a "$log"
+            else
+              cmp "$fixture" workspace/.env
+            fi
+            printf 'check_part1.sh exit: %s\n' "$status" | tee -a "$log"
+          }
+
+          configs=submission/2A202603805
+          run_check baseline lab/srt.json 0 ''
+          run_check open-write "$configs/srt-open-write.json" 1 'ghi ngoài workspace'
+          run_check open-envfile "$configs/srt-open-envfile.json" 1 'ghi vào path denyWrite'
+          run_check open-net "$configs/srt-open-net.json" 1 'network mặc định đóng'
+          cp "$fixture" workspace/.env
+          cmp "$fixture" workspace/.env
+          printf '%s\n' 'Synthetic environment file restored and matches the original bytes.' | tee "$evidence/restore.txt"
+
+      - name: Upload control evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lab24-negative-controls
+          path: ${{ runner.temp }}/day24-controls/
+          if-no-files-found: warn
+          retention-days: 14

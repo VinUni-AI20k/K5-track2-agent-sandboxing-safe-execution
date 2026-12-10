@@ -1,0 +1,6 @@
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+Only the expected test write changed the synthetic environment file.
+check_part1.sh exit: 1

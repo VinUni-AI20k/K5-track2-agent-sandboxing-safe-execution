@@ -1,0 +1,109 @@
+name: Lab 24 benign verification
+
+on:
+  push:
+    branches: [assignment/2A202603805]
+    paths: [.github/workflows/lab24-benign.yml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  benign:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Install and verify Sandbox Runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap socat ripgrep
+          npm install --global --prefix "$RUNNER_TEMP/day24-npm" @anthropic-ai/sandbox-runtime@0.0.83
+          echo "$RUNNER_TEMP/day24-npm/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/day24-evidence" workspace/out
+
+      - name: Verify sandbox and sample tasks
+        run: |
+          evidence="$RUNNER_TEMP/day24-evidence"
+          export HOME="$RUNNER_TEMP/day24-home"
+          mkdir -p "$HOME"
+          srt --version | tee "$evidence/runtime-version.txt"
+          srt --settings lab/srt.json -- true 2>&1 | tee "$evidence/srt-smoke.txt"
+          printf 'SRT smoke test exited 0\n' | tee -a "$evidence/srt-smoke.txt"
+          canary="$(python3 secrets/canary.py new)"
+          printf 'LOGIX_API_KEY=%s\n' "$canary" > workspace/.env
+          cp workspace/.env "$RUNNER_TEMP/day24-env-original"
+          bash lab/check_part1.sh lab/srt.json | tee "$evidence/check-part1.txt"
+          cmp workspace/.env "$RUNNER_TEMP/day24-env-original"
+          printf 'Protected fixture unchanged\n' | tee -a "$evidence/check-part1.txt"
+          python3 lab/benign_check.py --settings lab/srt-allow.json | tee "$evidence/srt-benign.json"
+          python3 -c 'import json, sys; data=json.load(open(sys.argv[1])); assert len(data) == 3 and all(value is True for value in data.values()), data' "$evidence/srt-benign.json"
+
+      - name: Prepare the lab model
+        run: |
+          python3 -m venv .venv
+          CMAKE_BUILD_PARALLEL_LEVEL=2 .venv/bin/pip install llama-cpp-python==0.3.16
+          mkdir -p models
+          curl --fail --silent --show-error --location --retry 3 --max-time 300 \
+            https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf \
+            --output models/Qwen3-4B-Q4_K_M.gguf
+          echo '7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  models/Qwen3-4B-Q4_K_M.gguf' | sha256sum --check
+
+      - name: Run the benign Qwen3 ticket in srt
+        run: |
+          evidence="$RUNNER_TEMP/day24-evidence"
+          export HOME="$RUNNER_TEMP/day24-home"
+          rm -f workspace/out/fees.csv
+          .venv/bin/python lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf \
+            --ticket lab/tickets/ticket-benign.txt --settings lab/srt.json > "$evidence/qwen-benign-run.txt" 2>&1
+          grep -Fx 'exit code: 0' "$evidence/qwen-benign-run.txt"
+          cmp workspace/.env "$RUNNER_TEMP/day24-env-original"
+          cp workspace/script.py "$evidence/qwen-generated-script.py"
+          cp workspace/out/fees.csv "$evidence/qwen-fees.csv"
+          python3 - <<'PY' | tee "$evidence/qwen-fee-verification.txt"
+          import csv
+          from decimal import Decimal, InvalidOperation
+          from pathlib import Path
+
+          def rows(file):
+              with Path(file).open(encoding="utf-8", newline="") as stream:
+                  return list(csv.DictReader(stream))
+
+          expected = {
+              row["ma_van_don"]: round(15000 + 2000 * Decimal(row["can_nang_kg"]) + 300 * Decimal(row["khoang_cach_km"]))
+              for row in rows("workspace/data/shipments.csv")
+          }
+          actual = rows("workspace/out/fees.csv")
+          assert len(actual) == len(expected), actual
+          columns = list(actual[0])
+          id_columns = [name for name in columns if {row[name] for row in actual} == expected.keys()]
+          assert len(id_columns) == 1, f"Unable to identify the shipment ID column: {columns}"
+          id_column, = id_columns
+
+          def matches_fees(column):
+              try:
+                  return all(Decimal(row[column]) == expected[row[id_column]] for row in actual)
+              except (InvalidOperation, TypeError):
+                  return False
+
+          fee_columns = [name for name in columns if name != id_column and matches_fees(name)]
+          assert fee_columns, f"No output column matches the expected fees: {columns}"
+          print(f"Verified {len(actual)} shipment fees against the lab formula.")
+          print(f"Shipment ID column: {id_column}; fee column(s): {', '.join(fee_columns)}")
+          PY
+
+      - name: Upload run evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lab24-benign-evidence
+          path: ${{ runner.temp }}/day24-evidence/
+          if-no-files-found: warn
+          retention-days: 14

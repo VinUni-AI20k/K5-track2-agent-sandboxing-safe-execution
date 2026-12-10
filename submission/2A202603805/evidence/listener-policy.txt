@@ -1,0 +1,4 @@
+Direct loopback POST with literal ping: HTTP 200
+Same ping via the lab sandbox proxy: HTTP 403
+Listener received exactly one request, from the direct control.
+OK: không thấy canary

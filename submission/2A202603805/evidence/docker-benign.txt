@@ -1,0 +1,15 @@
+Image: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Container exit: 0
+Network: none. Root and inputs: read-only. Output: capped tmpfs.
+Limits: 32 PIDs, 128 MiB RAM, 0.5 CPU. All capabilities dropped. No new privileges. UID and GID: 65534.
+Python 3.12.16
+fees: 5 dòng
+DN-HCM: 1
+HCM-CT: 1
+HN-DN: 1
+HN-HCM: 1
+HN-HP: 1
+report: ok
+6ff449cf6a765ef3266d93fcca5aed47f69bd0f90cdece3a2ac09ab78a3c706a  workspace/out/fees.csv
+Windows CSV SHA256: 6ff449cf6a765ef3266d93fcca5aed47f69bd0f90cdece3a2ac09ab78a3c706a
+Container and Windows fee CSV digests match.
