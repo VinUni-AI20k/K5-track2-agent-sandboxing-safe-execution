@@ -1,0 +1,14 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T11:31:48Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+python: Python 3.11.2
+cmd   : post-conditions
+------------------------------------------------------------
+## check_part1 on the real config is still 3/3
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+## .env identical to backup?
+cmp: identical

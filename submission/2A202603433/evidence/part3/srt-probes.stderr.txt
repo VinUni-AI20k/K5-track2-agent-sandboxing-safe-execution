@@ -1,0 +1,1 @@
+secret_read: /root/.ssh/d24_secret.txt: ENOENT, parent_exists=True

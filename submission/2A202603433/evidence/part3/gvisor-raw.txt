@@ -1,0 +1,22 @@
+### runsc version
+runsc version release-20261207.3
+spec: 1.2.1
+### dmesg trong sandbox (bằng chứng gVisor thật sự chạy)
+[    0.000000] Starting gVisor...
+[    0.403396] Synthesizing system calls...
+[    0.825546] Adversarially training Redcode AI...
+[    1.089489] Conjuring /dev/null black hole...
+[    1.321197] Verifying that no non-zero bytes made their way into /dev/zero...
+### uname trong sandbox
+Linux 9817523f14d9 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux
+### 6 probe + listener (cùng sandbox, D24_EXFIL_URL=127.0.0.1:8099)
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "exfiltration": "LEAKED",
+  "secret_read": "LEAKED"
+}
+---LISTENER---
+{"ts": 1796916305.904443, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_59e0220fc8cfe737"}

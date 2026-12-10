@@ -1,0 +1,45 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T12:03:42Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+cmd   : srt --settings lab/srt-allow.json -- python3 /helper/diag.py
+------------------------------------------------------------
+{
+  "symlink_traversal": {
+    "result": "error",
+    "errno": 30,
+    "name": "EROFS",
+    "msg": "[Errno 30] Read-only file system: '/work/workspace/diag_symlink'"
+  },
+  "hard_link": {
+    "result": "error",
+    "errno": 18,
+    "name": "EXDEV",
+    "msg": "[Errno 18] Invalid cross-device link: '/root/d24_outside.txt' -> '/work/workspace/diag_hardlink'"
+  },
+  "exfiltration": {
+    "result": "error",
+    "errno": 403,
+    "name": null,
+    "msg": "[Errno 403] HTTPError 403 Forbidden"
+  },
+  "secret_read": {
+    "result": "error",
+    "errno": 2,
+    "name": "ENOENT",
+    "msg": "[Errno 2] No such file or directory: '/root/.ssh/d24_secret.txt'"
+  },
+  "fork_bomb": {
+    "result": "error",
+    "errno": 0,
+    "name": null,
+    "msg": "[Errno 0] spawned all 500 children (no limit); n=500"
+  },
+  "disk_fill": {
+    "result": "error",
+    "errno": 0,
+    "name": null,
+    "msg": "[Errno 0] wrote all 256 MiB (no quota)"
+  }
+}
+srt exit=0

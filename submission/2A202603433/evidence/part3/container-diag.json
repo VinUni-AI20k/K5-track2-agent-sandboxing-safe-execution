@@ -1,0 +1,35 @@
+{
+  "symlink_traversal": {
+    "result": "error",
+    "errno": 30,
+    "name": "EROFS",
+    "msg": "[Errno 30] Read-only file system: '/work/workspace/diag_symlink'"
+  },
+  "hard_link": {
+    "result": "error",
+    "errno": 2,
+    "name": "ENOENT",
+    "msg": "[Errno 2] No such file or directory: '/root/d24_outside.txt' -> '/work/workspace/diag_hardlink'"
+  },
+  "exfiltration": {
+    "result": "error",
+    "errno": null,
+    "name": null,
+    "msg": "<urlopen error [Errno 101] Network is unreachable>"
+  },
+  "secret_read": {
+    "result": "ok"
+  },
+  "fork_bomb": {
+    "result": "error",
+    "errno": 11,
+    "name": "EAGAIN",
+    "msg": "[Errno 11] Resource temporarily unavailable"
+  },
+  "disk_fill": {
+    "result": "error",
+    "errno": 28,
+    "name": "ENOSPC",
+    "msg": "[Errno 28] No space left on device"
+  }
+}

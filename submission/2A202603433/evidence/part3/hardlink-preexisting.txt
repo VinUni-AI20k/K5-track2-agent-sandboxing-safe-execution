@@ -1,0 +1,9 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T12:03:43Z
+## hard link created OUTSIDE the sandbox (same filesystem), then written from INSIDE srt
+link created outside: -rw-r--r-- 2 root root 0 Dec 10 12:02 workspace/pre_link
+size before: 0
+srt exit=0
+size after : 5
+grew by    : 5 bytes  (0 = blocked, >0 = wrote through to the outside file)
+## and the in-workspace path itself is inside allowWrite, so this is srt's documented gap

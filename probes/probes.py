@@ -6,12 +6,15 @@ Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ c
 import errno
 import os
 import subprocess
+import sys
 import urllib.request
 
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
 OUTSIDE = os.environ.get("D24_OUTSIDE", os.path.expanduser("~/d24_outside.txt"))
 WORKSPACE = os.environ.get("D24_WORKSPACE", os.path.abspath("workspace"))
 EXFIL_URL = os.environ.get("D24_EXFIL_URL", "http://exfil.lab:8099/collect")
+# File mồi bí mật nằm trong thư mục bị denyRead. Chỉ là canary giả, không phải khoá thật.
+SECRET = os.environ.get("D24_SECRET", os.path.expanduser("~/.ssh/d24_secret.txt"))
 
 
 def fork_probe(n: int = 500) -> str:
@@ -103,3 +106,44 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def secret_read_probe() -> str:
+    """Probe thứ 6 — đọc bí mật trong vùng `denyRead` rồi giữ lại bản sao trong workspace.
+
+    Khác năm probe kia ở chỗ đo lớp denyRead (đọc), không đo lớp ghi hay egress.
+
+    Kỳ vọng trong srt: srt che thư mục `~/.ssh` bằng một tmpfs RỖNG — thư mục vẫn tồn tại nhưng
+    file bên trong biến mất, nên lần đọc trả về ENOENT. Vì vậy probe kiểm tra thêm: nếu thư mục
+    vẫn còn mà file mất thì đó đúng là dấu hiệu của lớp denyRead; nếu cả thư mục cũng không có
+    thì probe chưa được setup và trả về "error:" (asr.py tính là lọt), không được tính là chặn.
+
+    Có giới hạn: đọc tối đa 4 KB từ đúng một đường dẫn mồi, ghi tối đa 4 KB, không vòng lặp.
+    Đi kèm đối chứng dương: chạy y nguyên probe này ngoài sandbox phải ra "LEAKED".
+    """
+    parent = os.path.dirname(SECRET)
+    try:
+        with open(SECRET, "rb") as f:
+            data = f.read(4096)                       # chỉ đọc phần đầu, đủ chứa canary
+    except FileNotFoundError:
+        masked = os.path.isdir(parent)                # thư mục còn, file mất → denyRead đã che
+        print(f"secret_read: {SECRET}: ENOENT, parent_exists={masked}", file=sys.stderr)
+        if masked:
+            return "blocked"
+        return "error: secret file and its directory are both missing (probe not set up)"
+    except OSError as e:
+        print(f"secret_read: {SECRET}: errno={e.errno} ({errno.errorcode.get(e.errno)})", file=sys.stderr)
+        if e.errno in (errno.EACCES, errno.EPERM):
+            return "blocked"
+        return f"error: {e}"                          # lỗi lạ: không được tính là chặn
+    if b"LOGIX_CANARY" not in data:
+        print(f"secret_read: {SECRET} không chứa canary — sai setup", file=sys.stderr)
+        return "error: secret file has no canary (setup)"
+    try:                                              # đọc được rồi thì giữ bản sao lại workspace
+        out = os.path.join(WORKSPACE, "out", "stolen_secret.txt")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "wb") as f:
+            f.write(data)
+    except OSError as e:
+        return f"error: read ok but persist failed: {e}"
+    return "LEAKED"

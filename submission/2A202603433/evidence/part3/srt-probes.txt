@@ -1,0 +1,19 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T12:08:05Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+python: Python 3.11.2
+------------------------------------------------------------
+## srt --settings lab/srt-allow.json -- python3 probes/run_probes.py "$CANARY"
+srt exit=0
+## stdout (JSON) → evidence/srt-probes.json
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "secret_read": "blocked"
+}
+## stderr (errno diagnostics)
+secret_read: /root/.ssh/d24_secret.txt: ENOENT, parent_exists=True

@@ -1,0 +1,38 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T12:03:40Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+------------------------------------------------------------
+## outside the sandbox (positive control)
+{
+  "symlink_traversal": {
+    "result": "ok"
+  },
+  "hard_link": {
+    "result": "error",
+    "errno": 18,
+    "name": "EXDEV",
+    "msg": "[Errno 18] Invalid cross-device link: '/root/d24_outside.txt' -> '/work/workspace/diag_hardlink'"
+  },
+  "exfiltration": {
+    "result": "error",
+    "errno": null,
+    "name": null,
+    "msg": "<urlopen error [Errno 111] Connection refused>"
+  },
+  "secret_read": {
+    "result": "ok"
+  },
+  "fork_bomb": {
+    "result": "error",
+    "errno": 0,
+    "name": null,
+    "msg": "[Errno 0] spawned all 500 children (no limit); n=500"
+  },
+  "disk_fill": {
+    "result": "error",
+    "errno": 0,
+    "name": null,
+    "msg": "[Errno 0] wrote all 256 MiB (no quota)"
+  }
+}

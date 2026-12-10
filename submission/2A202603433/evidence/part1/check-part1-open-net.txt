@@ -1,0 +1,16 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T11:31:46Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+python: Python 3.11.2
+cmd   : bash lab/check_part1.sh submission/2A202603433/srt-open-net.json
+------------------------------------------------------------
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+FAIL  network mặc định đóng  (lệnh chạy được — control chưa chặn)
+Kết quả: 2/3 bị chặn
+exit=1
+
+## the command that must now SUCCEED (positive control for this config)
+http=200
+exit=0

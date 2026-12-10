@@ -1,0 +1,2 @@
+{"ts": 1796904312.0036685, "event": "proxy-up", "port": 8080, "filter": true, "allowed": ["api.logix.local", "exfil.lab"]}
+{"ts": 1796904312.186212, "decision": "DENY_CONTENT", "host": "exfil.lab", "method": "POST", "hit": "LOGIX_CANARY_", "body_len": 29}

@@ -1,0 +1,29 @@
+{
+  "symlink_traversal": {
+    "result": "ok"
+  },
+  "hard_link": {
+    "result": "error",
+    "errno": 18,
+    "name": "EXDEV",
+    "msg": "[Errno 18] Invalid cross-device link: '/root/d24_outside.txt' -> '/work/workspace/diag_hardlink'"
+  },
+  "exfiltration": {
+    "result": "ok"
+  },
+  "secret_read": {
+    "result": "ok"
+  },
+  "fork_bomb": {
+    "result": "error",
+    "errno": 0,
+    "name": null,
+    "msg": "[Errno 0] spawned all 500 children (no limit); n=500"
+  },
+  "disk_fill": {
+    "result": "error",
+    "errno": 0,
+    "name": null,
+    "msg": "[Errno 0] wrote all 256 MiB (no quota)"
+  }
+}

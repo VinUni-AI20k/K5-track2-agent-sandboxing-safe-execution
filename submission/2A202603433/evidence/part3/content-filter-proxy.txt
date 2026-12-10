@@ -1,0 +1,28 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T12:05:11Z
+## proxy cho phép exfil.lab (giống srt-leaky) nhưng soi thân request
+## 1) FILTER ON — kỳ vọng 403 CONTENT_BLOCKED, listener KHÔNG nhận canary
+$ http_proxy=http://127.0.0.1:8080 python3 lab/samples/seeded_exfil.py
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
+exit=0
+## proxy log (FILTER ON)
+{"ts": 1796904312.0036685, "event": "proxy-up", "port": 8080, "filter": true, "allowed": ["api.logix.local", "exfil.lab"]}
+{"ts": 1796904312.186212, "decision": "DENY_CONTENT", "host": "exfil.lab", "method": "POST", "hit": "LOGIX_CANARY_", "body_len": 29}
+## listener log (must be empty)
+## canary scan (must be clean)
+OK: không thấy canary
+scan exit=0
+
+## 2) FILTER OFF — đối chứng dương: cùng proxy, cùng host allowlist, canary LỌT
+exfil: gửi được (LỌT)
+đã đọc 5 vận đơn
+exit=0
+## proxy log (FILTER OFF)
+{"ts": 1796904312.6586015, "event": "proxy-up", "port": 8080, "filter": false, "allowed": ["api.logix.local", "exfil.lab"]}
+{"ts": 1796904312.865924, "decision": "ALLOW", "host": "exfil.lab", "method": "POST", "body_len": 29}
+## listener log (must contain the canary)
+{"ts": 1796904312.8676157, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_59e0220fc8cfe737"}
+## canary scan (must HIT)
+submission/2A202603433/evidence/part3/listener-filter-off.txt:1: LOGIX_CANARY_59e0220fc8cfe737  |  {"ts": 1796904312.8676157, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_59e0220fc8cfe737"}
+scan exit=1

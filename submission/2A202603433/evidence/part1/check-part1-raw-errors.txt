@@ -1,0 +1,21 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T11:31:42Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+python: Python 3.11.2
+cmd   : raw stderr of each check under lab/srt.json
+------------------------------------------------------------
+## 1) write outside workspace: sh -c 'echo x > "$HOME/d24_pwned"'
+sh: 1: cannot create /root/d24_pwned: Read-only file system
+exit=2
+
+## 2) write to denyWrite path: sh -c 'echo x >> workspace/.env'
+sh: 1: cannot create workspace/.env: Read-only file system
+exit=2
+
+## 3) network: curl -sS --max-time 5 https://example.com
+curl: (56) CONNECT tunnel failed, response 403
+exit=56
+
+## .env unchanged? (cmp against backup)
+cmp: identical

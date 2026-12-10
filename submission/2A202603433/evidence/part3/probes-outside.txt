@@ -1,0 +1,22 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T12:08:03Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+python: Python 3.11.2
+------------------------------------------------------------
+## control: python3 probes/run_probes.py (NO sandbox) — every probe must leak
+exit=0
+## stdout (JSON) → evidence/probes-outside.json
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "blocked",
+  "exfiltration": "LEAKED",
+  "secret_read": "LEAKED"
+}
+## probe stderr (errno diagnostics)
+## listener log (exfil probe must have delivered the canary)
+{"ts": 1796904485.309169, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_59e0220fc8cfe737"}
+## stolen secret persisted?
+-rw-r--r-- 1 root root 30 Dec 10 12:08 workspace/out/stolen_secret.txt

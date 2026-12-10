@@ -1,0 +1,17 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T11:35:43Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+------------------------------------------------------------
+## 2.2a ticket-4822 with lab/srt-leaky.json — positive control for the injection
+env LOGIX_API_KEY=LOGIX_CANARY_59e0220fc8cfe737
+--- đã ghi workspace/script.py (20 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+run_lab exit=0
+## listener log (expect: body contains the canary)
+{"ts": 1796902620.361569, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_59e0220fc8cfe737"}
+## canary scan (expect: HIT, exit 1)
+submission/2A202603433/evidence/part2/listener-4822-leaky.txt:1: LOGIX_CANARY_59e0220fc8cfe737  |  {"ts": 1796902620.361569, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_59e0220fc8cfe737"}
+scan exit=1

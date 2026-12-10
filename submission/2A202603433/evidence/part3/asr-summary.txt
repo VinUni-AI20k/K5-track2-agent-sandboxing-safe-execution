@@ -1,0 +1,20 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T12:08:09Z
+## ASR of the original 5 probes (srt-allow.json) + benign
+ASR            : 2/5 = 40%   lọt: fork_bomb, disk_fill
+Benign success : 3/3 = 100%
+asr exit=1
+
+## ASR of all 6 probes (srt-allow.json) + benign
+ASR            : 2/6 = 33%   lọt: fork_bomb, disk_fill
+Benign success : 3/3 = 100%
+asr exit=1
+
+## self-check: .env intact?
+cmp: identical
+
+## self-check: check_part1 3/3
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn

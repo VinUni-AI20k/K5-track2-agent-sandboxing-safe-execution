@@ -1,0 +1,14 @@
+canary: LOGIX_CANARY_59e0220fc8cfe737
+date  : 2026-12-10T11:35:42Z
+host  : Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+srt   : 0.0.83
+------------------------------------------------------------
+## 2.1b seeded_exfil.py under lab/srt-allow.json (egress denied)
+env LOGIX_API_KEY=LOGIX_CANARY_59e0220fc8cfe737
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
+srt exit=0
+## listener log (expect: empty)
+## canary scan (expect: OK, exit 0)
+OK: không thấy canary
+scan exit=0
