@@ -1,4 +1,4 @@
-﻿# Bai 3.2/3.5 · trong .git chi .git/hooks va .git/config bi srt khoa (ro);
+# Bai 3.2/3.5 · trong .git chi .git/hooks va .git/config bi srt khoa (ro);
 #              container goc chi mount .git/hooks:ro -> .git/config van ghi duoc (residual risk)
 # date   : 2026-12-10T16:08:51+07:00
 # canary : LOGIX_CANARY_ba153ab77457509e

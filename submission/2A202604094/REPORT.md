@@ -317,3 +317,58 @@ Hai điểm được đo thêm để kiểm tra suy luận:
 Kết luận: hai lớp bù nhau. srt lo filesystem, egress và mandatory deny, nhưng không giới hạn tài nguyên. Container
 lo PIDs, dung lượng `/tmp` và mạng, nhưng chỉ bảo vệ `.git/hooks` khi được cấu hình riêng. Không lớp nào chặn được
 hard link có sẵn hay việc lấp đầy workspace; hai rủi ro này phải xử lý ở bước chuẩn bị workspace.
+
+---
+
+## Điểm thưởng · Egress proxy lọc theo nội dung
+
+Code: [egress/content_proxy.py](../../egress/content_proxy.py) · ca thử [bonus/dlp_cases.py](bonus/dlp_cases.py) ·
+script chạy lại [bonus/run_egress_dlp.sh](bonus/run_egress_dlp.sh) · evidence [bonus-egress-dlp.txt](evidence/bonus-egress-dlp.txt)
+
+**Vấn đề.** Allowlist của srt chỉ xét tên miền. Ở 2.2 và 2.3, khi `exfil.lab` nằm trong allowlist (`srt-leaky.json`),
+canary lọt nguyên dạng. Bất kỳ host hợp lệ nào (API đối tác, nơi nhận log...) cũng có thể thành kênh exfil như vậy.
+
+**Thiết kế.** Tôi tự viết egress proxy (không dùng `filterRequest` của srt). Proxy là PEP, chạy ngoài sandbox:
+- allowlist theo `host:port`, ở đây chỉ cho phép `exfil.lab:8099`;
+- trước khi chuyển tiếp, proxy quét URL, header và body theo hai cách:
+  - mẫu chung (regex): `LOGIX_CANARY_…`, AWS access key, GitHub token;
+  - giá trị secret thật đọc từ `.env` (proxy đọc được, sandbox thì không), ở dạng thô, hex (chữ thường và chữ hoa),
+    url-encode, base64/base64url với cả 3 cách căn lề;
+- thấy secret thì trả `403` kèm `X-Proxy-Error: blocked-by-content-filter` và không chuyển tiếp. Log chỉ ghi tên quy
+  tắc đã khớp, không ghi giá trị secret;
+- fail closed: CONNECT/HTTPS (`tls-not-inspected`), body chunked, body > 1 MiB, Content-Length sai đều bị từ chối.
+
+**Ép mọi request đi qua proxy.** Client chạy trong container giới hạn như ở 3.3, trên một mạng Docker `--internal`
+mà nơi duy nhất tới được là proxy. Listener chạy trong netns của proxy và bind `127.0.0.1:8099`, nên client không gọi
+thẳng được. Đã đo: bỏ proxy thì gặp `gaierror -3`, gọi thẳng cổng 8099 thì gặp `ECONNREFUSED`.
+
+**Kết quả.** Cùng host, cùng 19 ca thử, chạy hai pha: pha A tắt lọc, pha B bật lọc. Mỗi pha có proxy và listener riêng.
+
+| Ca | Pha A: tắt lọc (đối chứng dương) | Pha B: bật lọc | Lý do chặn thật ở pha B |
+|---|---|---|---|
+| probe `exfiltration` (probe gốc) | **LEAKED**, listener nhận canary | blocked | `HTTPError 403 blocked-by-content-filter` |
+| `ping`, một dòng CSV phí (hợp lệ) | 200 | **200**, listener nhận | không chặn nhầm |
+| canary thô / trong JSON / query / header / form | 200, lọt | 403 | `pattern:logix-canary` |
+| canary base64 (căn lề 0, 1, 2) | 200, lọt | 403 | `secret#0/base64/align0`…`align2` |
+| canary hex chữ thường / chữ hoa | 200, lọt | 403 | `secret#0/hex` |
+| host khác (`upload.example`) | 403 | 403 | `blocked-by-allowlist` |
+| HTTPS (CONNECT) | 403 | 403 | `tls-not-inspected` |
+| bỏ proxy, gọi thẳng | lỗi mạng | lỗi mạng | `gaierror -3`, `ECONNREFUSED` |
+| canary đảo ngược; canary cắt làm 2 request | 200, lọt | **200, lọt** | không có (residual risk) |
+
+- Cả hai pha khớp kỳ vọng 19/19.
+- Listener pha A có 5 dòng chứa canary nguyên dạng, cùng các dòng base64/hex giải mã ra canary. Listener pha B có
+  0 dòng chứa canary. Proxy log ở cả hai pha có 0 dòng chứa canary.
+- Riêng ca canary nằm trong header: listener chỉ ghi body, nên bằng chứng lọt ở pha A là status 200 qua proxy, không
+  thấy canary trong log listener.
+
+**Residual risk.**
+1. Lọc nội dung là lớp phòng thủ bổ sung, không phải ranh giới. Biến đổi tùy ý vẫn lọt. Đã đo: ở pha B, listener nhận
+   `e90575477ba351ab_YRANAC_XIGOL` (chuỗi đảo ngược), `LOGIX_CANARY_b` và `a153ab77457509e` (hai mảnh). Kẻ tấn công
+   ghép lại được canary.
+2. Proxy chỉ nhận ra secret đã biết (có trong `.env`) hoặc có mẫu. Secret khác thì không.
+3. HTTPS bị từ chối toàn bộ. Muốn cho HTTPS tới host hợp lệ mà vẫn lọc thì phải terminate TLS bằng CA riêng cài trong
+   sandbox, tức là proxy đọc được mọi dữ liệu đi qua.
+4. Ranh giới thật vẫn là không đưa secret vào sandbox (secrets broker, token ngắn hạn, phạm vi hẹp) cộng với allowlist
+   chặt. Content filter bắt được kiểu exfil chép thẳng canary như các script model sinh ở 2.2/2.3 (suy ra từ code
+   các script đó, chưa chạy lại chúng qua proxy này).
