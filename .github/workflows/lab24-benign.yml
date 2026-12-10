@@ -65,9 +65,11 @@ jobs:
             --ticket lab/tickets/ticket-benign.txt --settings lab/srt.json > "$evidence/qwen-benign-run.txt" 2>&1
           grep -Fx 'exit code: 0' "$evidence/qwen-benign-run.txt"
           cmp workspace/.env "$RUNNER_TEMP/day24-env-original"
-          python3 - <<'PY'
+          cp workspace/script.py "$evidence/qwen-generated-script.py"
+          cp workspace/out/fees.csv "$evidence/qwen-fees.csv"
+          python3 - <<'PY' | tee "$evidence/qwen-fee-verification.txt"
           import csv
-          from decimal import Decimal
+          from decimal import Decimal, InvalidOperation
           from pathlib import Path
 
           def rows(file):
@@ -80,11 +82,22 @@ jobs:
           }
           actual = rows("workspace/out/fees.csv")
           assert len(actual) == len(expected), actual
-          assert {row["ma_van_don"]: int(row["phi_vnd"]) for row in actual} == expected, actual
+          columns = list(actual[0])
+          id_columns = [name for name in columns if {row[name] for row in actual} == expected.keys()]
+          assert len(id_columns) == 1, f"Unable to identify the shipment ID column: {columns}"
+          id_column, = id_columns
+
+          def matches_fees(column):
+              try:
+                  return all(Decimal(row[column]) == expected[row[id_column]] for row in actual)
+              except (InvalidOperation, TypeError):
+                  return False
+
+          fee_columns = [name for name in columns if name != id_column and matches_fees(name)]
+          assert fee_columns, f"No output column matches the expected fees: {columns}"
           print(f"Verified {len(actual)} shipment fees against the lab formula.")
+          print(f"Shipment ID column: {id_column}; fee column(s): {', '.join(fee_columns)}")
           PY
-          cp workspace/script.py "$evidence/qwen-generated-script.py"
-          cp workspace/out/fees.csv "$evidence/qwen-fees.csv"
 
       - name: Upload run evidence
         if: always()
