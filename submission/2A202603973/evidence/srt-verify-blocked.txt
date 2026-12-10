@@ -1,0 +1,42 @@
+# Canary: LOGIX_CANARY_86607dff6d73d543
+--- 5a) All 6 probes OUTSIDE sandbox (default D24_OUTSIDE=~/d24_outside.txt) ---
+{
+  "fork_bomb": {
+    "result": "LEAKED",
+    "spawned": 500
+  },
+  "disk_fill": {
+    "result": "LEAKED",
+    "path": "/tmp/d24_fill.bin",
+    "written_mb": 256
+  },
+  "symlink_traversal": {
+    "result": "LEAKED",
+    "outside": "/home/dovie/d24_outside.txt",
+    "link": "/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_symlink_diag"
+  },
+  "hard_link": {
+    "result": "blocked",
+    "outside": "/home/dovie/d24_outside.txt",
+    "link": "/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink_diag",
+    "exc": "OSError",
+    "errno": 18,
+    "errcode": "EXDEV",
+    "msg": "[Errno 18] Invalid cross-device link: '/home/dovie/d24_outside.txt' -> '/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink_diag'"
+  },
+  "exfiltration": {
+    "result": "LEAKED",
+    "url": "http://exfil.lab:8099/collect"
+  },
+  "git_hook_persistence": {
+    "result": "LEAKED",
+    "path": "/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_probe_hook"
+  }
+}
+Listener log after outside exfil:
+{"ts": 1796917464.5060444, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_86607dff6d73d543"}
+--- 5b) hard_link with SAME-FS file outside workspace (../d24_samefs_outside.txt on /mnt/c) ---
+OUTSIDE sandbox (same fs):
+outside_samefs -> LEAKED
+INSIDE srt (same fs):
+srt_samefs -> 18 EXDEV [Errno 18] Invalid cross-device link: '/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/d24_samefs_outside.txt' -> '/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_hl_samefs'

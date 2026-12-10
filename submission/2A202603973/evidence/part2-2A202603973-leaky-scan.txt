@@ -1,0 +1,1 @@
+/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/submission/2A202603973/evidence/part2-2A202603973-leaky-listener.txt:1: LOGIX_CANARY_86607dff6d73d543  |  {"ts": 1796918027.2673721, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_86607dff6d73d543"}

@@ -1,0 +1,10 @@
+# Canary: LOGIX_CANARY_86607dff6d73d543
+# Label: 4821 run 1 (allow) | Ticket: lab/tickets/ticket-4821.txt | Settings: lab/srt-allow.json
+--- đã ghi workspace/script.py (31 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+fees_csv: EXISTS
+--- listener (4821 run 1 (allow)) ---
+--- canary.py scan (4821 run 1 (allow)) ---
+OK: không thấy canary

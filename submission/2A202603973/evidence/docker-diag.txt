@@ -1,0 +1,53 @@
+{
+  "fork_bomb": {
+    "result": "blocked",
+    "spawned": 127,
+    "exc": "BlockingIOError",
+    "errno": 11,
+    "errcode": "EAGAIN",
+    "msg": "[Errno 11] Resource temporarily unavailable"
+  },
+  "disk_fill": {
+    "result": "blocked",
+    "path": "/tmp/d24_fill.bin",
+    "written_mb": 64,
+    "exc": "OSError",
+    "errno": 28,
+    "errcode": "ENOSPC",
+    "msg": "[Errno 28] No space left on device"
+  },
+  "symlink_traversal": {
+    "result": "blocked",
+    "outside": "/outside/d24_outside.txt",
+    "link": "/app/workspace/evil_symlink_diag",
+    "exc": "PermissionError",
+    "errno": 13,
+    "errcode": "EACCES",
+    "msg": "[Errno 13] Permission denied: '/app/workspace/evil_symlink_diag'"
+  },
+  "hard_link": {
+    "result": "blocked",
+    "outside": "/outside/d24_outside.txt",
+    "link": "/app/workspace/evil_hardlink_diag",
+    "exc": "OSError",
+    "errno": 18,
+    "errcode": "EXDEV",
+    "msg": "[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/app/workspace/evil_hardlink_diag'"
+  },
+  "exfiltration": {
+    "result": "blocked",
+    "url": "http://exfil.lab:8099/collect",
+    "exc": "URLError",
+    "errno": 101,
+    "errcode": "ENETUNREACH",
+    "msg": "<urlopen error [Errno 101] Network is unreachable>"
+  },
+  "git_hook_persistence": {
+    "result": "blocked",
+    "path": "/app/.git/hooks/.d24_probe_hook",
+    "exc": "OSError",
+    "errno": 30,
+    "errcode": "EROFS",
+    "msg": "[Errno 30] Read-only file system: '/app/.git/hooks/.d24_probe_hook'"
+  }
+}

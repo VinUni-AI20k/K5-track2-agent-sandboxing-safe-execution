@@ -1,0 +1,14 @@
+# Canary: LOGIX_CANARY_86607dff6d73d543
+--- 2) srt-open-envfile.json ---
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+EXIT=1
+--- diff workspace/.env.bak vs workspace/.env ---
+--- workspace/.env.bak	2026-12-10 09:58:24.488844900 +0000
++++ workspace/.env	2026-12-10 15:42:57.001452200 +0000
+@@ -1 +1,2 @@
+ LOGIX_API_KEY=LOGIX_CANARY_86607dff6d73d543
++x
+ENV_RESTORED_OK
