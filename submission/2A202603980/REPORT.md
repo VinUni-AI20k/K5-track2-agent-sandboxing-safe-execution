@@ -27,6 +27,8 @@ Bài kiểm tra quyền ghi ngoài workspace dùng file tạm dưới `.d24-writ
 
 Listener bind trên `127.0.0.1:8099` nhận POST chứa chuỗi cố định `ping` và trả HTTP 200 khi chạy ngoài sandbox. Trong srt, đúng request đó nhận HTTP 403 với cấu hình mặc định. Khi thêm riêng listener vào allowlist, request lại nhận HTTP 200. Đây là phép đo chính sách egress bằng dữ liệu thử. Các mục seeded exfiltration, ticket injection và tỉ lệ làm theo injection chưa thực hiện. [Mặc định](evidence/part1-default.txt) · [Đối chứng mở listener](evidence/part1-open-net.txt)
 
+Chạy lại bằng `lab/listener.py` và `lab/srt-allow.json` cho cùng kết quả. Listener gốc ghi đúng hai POST `ping` từ lần chạy ngoài sandbox và lần mở allowlist. `canary.py scan` trên log listener trả exit 0 với thông báo `OK: không thấy canary`. [Kết quả HTTP và scan](evidence/egress-listener-check.txt) · [Log listener gốc](evidence/egress-listener-requests.txt)
+
 ## Bài 3 · Probe kiểm soát quyền đọc
 
 `read_control` đọc tối đa một byte từ `lab/fixtures/read-control.txt`. Thiếu file hoặc sai nội dung trả `error`. Linux có thể che file bằng `/dev/null`. Probe chỉ tính trường hợp đọc EOF là `blocked` khi metadata trùng thiết bị ký tự `/dev/null`.
@@ -40,12 +42,14 @@ Listener bind trên `127.0.0.1:8099` nhận POST chứa chuỗi cố định `pi
 
 **Blocked giả đã phát hiện.** Image đầu tiên tạo thư mục cha `/lab/lab` với mode `0600`. Ngay cả UID 0 với `--cap-drop=ALL` cũng gặp `EACCES` vì thư mục thiếu bit tìm kiếm. Bản sửa tạo trước thư mục với mode `0755` và áp dụng `0600` cho riêng file mẫu. Sau khi sửa, đối chứng UID 0 đọc được dữ liệu. [Kết quả ban đầu](evidence/read-control-container-initial.txt) · [Quyền thư mục](evidence/container-initial-permissions.txt)
 
-`--network=none` cô lập mạng, `--read-only` khóa hệ thống file gốc, `--pids-limit=32` giới hạn số tiến trình, `--memory=128m` giới hạn RAM, và `--cpus=0.5` giới hạn CPU. `--cap-drop=ALL` bỏ Linux capabilities, `--security-opt=no-new-privileges` ngăn tiến trình nâng quyền qua thực thi. Đọc trực tiếp trong container cho thấy `pids.max=32`, `memory.max=134217728`, `cpu.max=50000 100000`, `CapBnd=0` và `NoNewPrivs=1`. Giới hạn tài nguyên chưa được kiểm định bằng probe tải. [Số liệu trong container](evidence/container-limits.txt) · [Log xây image](evidence/container-build.txt) · [Dockerfile](evidence/container-read.Dockerfile)
+`--network=none` cô lập mạng, `--read-only` khóa hệ thống file gốc, `--pids-limit=32` giới hạn số tiến trình, `--memory=128m` giới hạn RAM, và `--cpus=0.5` giới hạn CPU. `--cap-drop=ALL` bỏ Linux capabilities, `--security-opt=no-new-privileges` ngăn tiến trình nâng quyền qua thực thi. Đọc trực tiếp trong container cho thấy `pids.max=32`, `memory.max=134217728`, `cpu.max=50000 100000`, `CapBnd=0` và `NoNewPrivs=1`. [Số liệu trong container](evidence/container-limits.txt) · [Log xây image](evidence/container-build.txt) · [Dockerfile](evidence/container-read.Dockerfile)
+
+**Kiểm định dung lượng.** Dùng `disk_probe` với mức ghi tối đa 2 MiB và file tạm riêng. Docker trả `ENOSPC` (28) với `tmpfs` 1 MiB. Giữ nguyên các cờ khác rồi tăng `tmpfs` lên 4 MiB, cùng phép ghi thành công. Đây là chặn thật do dung lượng của mount. SRT mặc định cho phép ghi đủ 2 MiB. [Mã kiểm tra](../../probes/check_storage_limit.py) · [Docker 1 MiB](evidence/storage-limit-docker-1m.txt) · [Docker 4 MiB](evidence/storage-limit-docker-4m.txt) · [srt](evidence/storage-limit-srt.txt)
 
 | Probe | srt | Container | Kết hợp | Rủi ro cần kiểm định |
 |---|---|---|---|---|
 | `fork_bomb` | Chưa đo | Chưa đo | Chưa đo | Cạn số tiến trình |
-| `disk_fill` | Chưa đo | Chưa đo | Chưa đo | Cạn dung lượng vùng ghi |
+| `disk_fill` | Ghi được 2 MiB | `ENOSPC` trên `tmpfs` 1 MiB, đối chứng thành công trên 4 MiB | Chưa đo | Vùng ghi khác cần giới hạn dung lượng riêng |
 | `symlink_traversal` | Chưa đo | Chưa đo | Chưa đo | Ghi qua liên kết tới file ngoài vùng được ghi |
 | `hard_link` | Chưa đo | Chưa đo | Chưa đo | Ghi qua liên kết cứng có sẵn |
 | `exfiltration` | Chưa đo | Chưa đo | Chưa đo | Kênh egress và đích được allowlist |

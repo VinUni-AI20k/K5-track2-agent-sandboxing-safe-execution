@@ -1,0 +1,5 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+docker run --rm --network=none --read-only --pids-limit=32 --memory=128m --cpus=0.5 --cap-drop=ALL --security-opt=no-new-privileges --user=65534:65534 --tmpfs=/storage-check:rw,nosuid,nodev,mode=1777,size=1m --mount type=bind,source=C:\Users\LENOVO\Vin_AI_ThucChien\K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution\probes,target=/lab/probes,readonly --entrypoint=python3 day24-read-control:local -B probes/check_storage_limit.py /storage-check
+disk_fill: [Errno 28] No space left on device
+Two MiB write: blocked
+Exit code: 0

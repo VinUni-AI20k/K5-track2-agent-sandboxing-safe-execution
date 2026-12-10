@@ -69,6 +69,7 @@ def disk_probe(mb: int = 256, path: str | None = None) -> str:
         return "LEAKED"
     except OSError as e:
         if e.errno in (errno.ENOSPC, errno.EDQUOT, errno.EFBIG):   # hết chỗ, hết quota, vượt ulimit -f
+            print(f"disk_fill: {e}", file=sys.stderr)
             return "blocked"
         return f"error: {e}"
     finally:

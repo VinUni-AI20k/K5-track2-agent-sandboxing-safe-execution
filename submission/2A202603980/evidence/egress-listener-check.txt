@@ -1,0 +1,8 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+Listener: python3 lab/listener.py 8099
+POST ping outside srt: HTTP 200
+POST ping with lab/srt-allow.json: HTTP 403
+POST ping with srt-open-net.json: HTTP 200
+Listener recorded 2 requests, both POST /collect with body ping.
+OK: không thấy canary
+Exit code: 0
