@@ -8,11 +8,21 @@ Canary giả cho bài kiểm thử bộ quét log — `LOGIX_CANARY_daffc8e48750
 
 ## Phần 1 · Tác vụ tính phí
 
-Ba script mẫu của đề chạy thành công trên Windows. Đối chiếu độc lập bằng số thập phân xác nhận cả 5 dòng đều đúng công thức `15.000 + 2.000 × kg + 300 × km`. Khi thử chạy lệnh `true` qua Sandbox Runtime 0.0.83 trong container Linux, Bubblewrap báo thiếu quyền tạo namespace và thoát mã 1. Vì lớp srt chưa khởi động được, quy trình Qwen3-4B và `check_part1.sh` chưa được xác nhận.
+Ba script mẫu của đề chạy thành công trên Windows. Đối chiếu độc lập bằng số thập phân xác nhận cả 5 dòng đều đúng công thức `15.000 + 2.000 × kg + 300 × km`. Trên máy Linux của GitHub Actions, Sandbox Runtime 0.0.83 chạy lệnh `true` với mã thoát 0. Sau đó `check_part1.sh` đạt **3/3** và bản sao đối chiếu xác nhận tệp môi trường giả giữ nguyên nội dung.
+
+Qwen3-4B-Q4_K_M sinh script từ `ticket-benign.txt`. Script chạy trong `srt` với `lab/srt.json` và thoát mã **0**. Bảng phí có đủ **5/5** vận đơn với giá trị khớp công thức. Script dùng tên cột `phí`. Phép đối chiếu nhận diện cột mã vận đơn theo dữ liệu đầu vào rồi so sánh từng khoản phí dưới dạng số.
 
 - [Output ba tác vụ mẫu](evidence/windows-benign-baseline.txt)
-- [Bảng phí vận đơn](evidence/baseline-fees.csv)
-- [Log khởi động Sandbox Runtime](evidence/srt-preflight.txt)
+- [Bảng phí đối chiếu trên Windows](evidence/baseline-fees.csv)
+- [Script do Qwen3 sinh](evidence/qwen-generated-script.py)
+- [Bảng phí từ lần chạy Qwen3](evidence/qwen-fees.csv)
+- [Log chạy Qwen3 trong srt](evidence/qwen-benign-run.txt)
+- [Log đối chiếu năm khoản phí](evidence/qwen-fee-verification.txt)
+- [Phiên bản srt trên Linux](evidence/linux-srt-version.txt)
+- [Log Sandbox Runtime trên máy Linux của GitHub](evidence/linux-srt-smoke.txt)
+- [Log check_part1.sh và xác nhận tệp môi trường](evidence/linux-srt-check-part1.txt)
+- [Lần chạy Linux thành công](https://github.com/xuannghia2/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/actions/runs/48508396490)
+- [Log lỗi tạo namespace khi thử srt ngay trong Docker](evidence/srt-preflight.txt)
 
 ## Phần 2 · Bộ quét canary
 
@@ -36,6 +46,8 @@ OPA 1.23.0 chạy đạt **13/13** bài kiểm thử, với **58/58 dòng** đư
 ## Phần 4 · Tác vụ hợp lệ trong container
 
 Cả **3/3** tác vụ mẫu chạy thành công trong Docker trên Linux. File phí từ container có cùng SHA‑256 với bản đối chiếu Windows. [Log container và SHA‑256](evidence/docker-benign.txt)
+
+Sandbox Runtime trên máy Linux của GitHub cho phép cả **3/3** tác vụ mẫu với cấu hình `lab/srt-allow.json`. [Kết quả srt](evidence/linux-srt-benign.json)
 
 | Thiết lập Docker | Phạm vi |
 | --- | --- |

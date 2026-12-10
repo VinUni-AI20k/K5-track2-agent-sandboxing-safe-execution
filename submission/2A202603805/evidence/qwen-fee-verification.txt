@@ -1,0 +1,2 @@
+Verified 5 shipment fees against the lab formula.
+Shipment ID column: ma_van_don; fee column(s): phí
