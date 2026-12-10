@@ -1,0 +1,4 @@
+# Residual risk: pre-existing same-fs hard link written inside srt
+2533274791292378 -rwxrwxrwx 2 dovie dovie 0 Dec 10 15:45 ../d24_pre_outside.txt
+2533274791292378 -rwxrwxrwx 2 dovie dovie 0 Dec 10 15:45 workspace/pre_link
+2 ../d24_pre_outside.txt

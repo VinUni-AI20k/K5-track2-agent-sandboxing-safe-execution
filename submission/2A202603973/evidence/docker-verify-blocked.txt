@@ -1,0 +1,29 @@
+=== Docker Positive Controls & Blocked Verification (Canary: LOGIX_CANARY_86607dff6d73d543) ===
+
+--- PC1: fork_bomb WITHOUT --pids-limit ---
+fork_bomb_no_pids_limit: LEAKED
+
+--- PC2a: disk_fill WITHOUT size limit (tmpfs size=512m) ---
+disk_fill_tmpfs_512m: LEAKED
+
+--- PC2b: disk_fill targeting bind-mounted /app/workspace (residual risk) ---
+disk_fill_workspace: LEAKED
+
+--- PC3: symlink_traversal breakdown (:ro vs :rw vs /tmp workspace) ---
+/app/workspace symlink created OK
+/app/workspace OSError: 13 EACCES [Errno 13] Permission denied: '/app/workspace/test_sym'
+/tmp symlink created OK
+/tmp OSError: 13 EACCES [Errno 13] Permission denied: '/tmp/test_sym'
+
+--- PC3b: symlink_traversal in /tmp workspace when target is :ro ---
+blocked_errno: 13 EACCES [Errno 13] Permission denied: '/tmp/evil_sym_ro'
+
+--- PC4: hard_link on SAME filesystem (/tmp/outside -> /tmp/link) ---
+hard_link_samefs: LEAKED
+
+--- PC5: exfiltration WITHOUT --network=none (listener inside container/bridge) ---
+LISTENER_RECEIVED: LOGIX_CANARY_86607dff6d73d543
+exfil_no_netnone: LEAKED
+
+--- PC6: git_hook_persistence WITH /app:rw and WITHOUT --read-only ---
+git_hook_rw: LEAKED

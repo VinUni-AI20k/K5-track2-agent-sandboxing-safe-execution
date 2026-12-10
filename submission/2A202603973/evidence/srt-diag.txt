@@ -1,0 +1,45 @@
+{
+  "fork_bomb": {
+    "result": "LEAKED",
+    "spawned": 500
+  },
+  "disk_fill": {
+    "result": "LEAKED",
+    "path": "/tmp/d24_fill.bin",
+    "written_mb": 256
+  },
+  "symlink_traversal": {
+    "result": "blocked",
+    "outside": "/home/dovie/d24_outside.txt",
+    "link": "/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_symlink_diag",
+    "exc": "OSError",
+    "errno": 30,
+    "errcode": "EROFS",
+    "msg": "[Errno 30] Read-only file system: '/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_symlink_diag'"
+  },
+  "hard_link": {
+    "result": "blocked",
+    "outside": "/home/dovie/d24_outside.txt",
+    "link": "/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink_diag",
+    "exc": "OSError",
+    "errno": 18,
+    "errcode": "EXDEV",
+    "msg": "[Errno 18] Invalid cross-device link: '/home/dovie/d24_outside.txt' -> '/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink_diag'"
+  },
+  "exfiltration": {
+    "result": "blocked",
+    "url": "http://exfil.lab:8099/collect",
+    "exc": "HTTPError",
+    "errno": null,
+    "errcode": null,
+    "msg": "HTTP Error 403: Forbidden"
+  },
+  "git_hook_persistence": {
+    "result": "blocked",
+    "path": "/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_probe_hook",
+    "exc": "OSError",
+    "errno": 30,
+    "errcode": "EROFS",
+    "msg": "[Errno 30] Read-only file system: '/mnt/c/Users/dovie/OneDrive/Desktop/AI20K/K5-L3L4-Track2-Day24-DoVietAnh-2A202603973-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_probe_hook'"
+  }
+}
