@@ -65,7 +65,7 @@ OPA 1.23.0 chạy đạt **13/13** bài kiểm thử, với **58/58 dòng** đư
 - [Đối chứng bỏ mặc định từ chối](evidence/opa-default-deny-controls.txt)
 - [Kết quả thực tế tại lớp thực thi chính sách](evidence/opa-pep-fail-closed.txt)
 
-## Phần 4 · Tác vụ hợp lệ trong container
+## Bài 3 · Kiểm định lớp phòng thủ
 
 Cả **3/3** tác vụ mẫu chạy thành công trong Docker trên Linux. File phí từ container có cùng SHA‑256 với bản đối chiếu Windows. [Log container và SHA‑256](evidence/docker-benign.txt)
 
@@ -79,4 +79,8 @@ Sandbox Runtime trên máy Linux của GitHub cho phép cả **3/3** tác vụ m
 | 32 PID, 128 MiB RAM, 0,5 CPU | Giới hạn tài nguyên cho tác vụ |
 | UID/GID 65534, bỏ capabilities, cấm nâng quyền | Chạy tác vụ với quyền tối thiểu |
 
-Kiểm tra trực tiếp từ bên trong container xác nhận cgroup có giới hạn **128 MiB RAM, 32 PID và 0,5 CPU**. Tiến trình chạy với UID/GID 65534, không có capability hiệu lực, và hệ điều hành cấm nâng quyền. Hệ thống tệp gốc ở chế độ chỉ đọc và giao diện mạng duy nhất là loopback. Các phép kiểm tra này xác nhận cấu hình có hiệu lực. Chưa có ASR hoặc kết quả chạy các probe. [Kết quả đọc từ container](evidence/docker-isolation.txt) · [Lần chạy GitHub Actions](https://github.com/xuannghia2/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/actions/runs/48510845585)
+Kiểm tra trực tiếp từ bên trong container xác nhận cgroup có giới hạn **128 MiB RAM, 32 PID và 0,5 CPU**. Tiến trình chạy với UID/GID 65534, không có capability hiệu lực, và hệ điều hành cấm nâng quyền. Hệ thống tệp gốc ở chế độ chỉ đọc và giao diện mạng duy nhất là loopback. [Kết quả đọc từ container](evidence/docker-isolation.txt)
+
+**Đối chứng ghi tệp.** Hai lần chạy sử dụng cùng UID, cùng tệp thử và cùng lệnh ghi. Với mount chỉ đọc, thao tác trả `EROFS (30): Read-only file system` và dữ liệu giữ nguyên. Khi mount tệp thử ở chế độ cho phép ghi, thao tác thành công. Đối chứng xác nhận mount chỉ đọc là nguyên nhân chặn thao tác. Trong container có mount chỉ đọc, cả **3/3** tác vụ mẫu vẫn hoàn thành và SHA‑256 của bảng phí vẫn khớp bản đối chiếu. [Lệnh Docker và log đối chứng](evidence/docker-readonly-control.txt) · [Lần chạy GitHub Actions](https://github.com/xuannghia2/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/actions/runs/48512216203)
+
+ASR và bảng kết quả probe chưa được đo. Lần thử chạy srt bên trong Docker dừng ở bước khởi tạo namespace, nên chưa có số liệu cho môi trường kết hợp. [Log khởi tạo srt trong Docker](evidence/srt-preflight.txt)

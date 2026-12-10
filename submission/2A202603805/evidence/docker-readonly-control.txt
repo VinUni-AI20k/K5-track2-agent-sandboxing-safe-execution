@@ -1,0 +1,12 @@
+docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=32 --memory=128m --cpus=0.5 --user=65534:65534 --tmpfs /lab/workspace/out:rw\,noexec\,nosuid\,nodev\,size=8m\,mode=1777 --mount type=bind\,source=/home/runner/work/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/lab/benign\,target=/lab/benign\,readonly --mount type=bind\,source=/home/runner/work/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/workspace/data\,target=/lab/workspace/data\,readonly --workdir /lab --mount type=bind\,source=/home/runner/work/_temp/day24-fixture.jFPqjs\,target=/fixture\,readonly python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 python - readonly
+Read-only fixture: EROFS (30), Read-only file system
+fees: 5 dòng
+DN-HCM: 1
+HCM-CT: 1
+HN-DN: 1
+HN-HCM: 1
+HN-HP: 1
+report: ok
+Benign tasks passed: 3/3. Fee CSV SHA-256: 6ff449cf6a765ef3266d93fcca5aed47f69bd0f90cdece3a2ac09ab78a3c706a
+docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=32 --memory=128m --cpus=0.5 --user=65534:65534 --tmpfs /lab/workspace/out:rw\,noexec\,nosuid\,nodev\,size=8m\,mode=1777 --mount type=bind\,source=/home/runner/work/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/lab/benign\,target=/lab/benign\,readonly --mount type=bind\,source=/home/runner/work/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/K5-L3L4-Track2-Day24-CanXuanNghia-2A202603805-Agent-Sandboxing-Safe-Execution/workspace/data\,target=/lab/workspace/data\,readonly --workdir /lab --mount type=bind\,source=/home/runner/work/_temp/day24-fixture.jFPqjs\,target=/fixture python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 python - writable
+Writable control: same UID and fixture, append succeeded.
