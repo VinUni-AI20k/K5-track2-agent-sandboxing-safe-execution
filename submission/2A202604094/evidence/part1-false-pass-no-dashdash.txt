@@ -1,4 +1,4 @@
-# PASS giả: check_part1.sh thiếu -- sau --settings
+# Thử tái hiện PASS giả do check_part1.sh thiếu -- sau --settings: KHÔNG tái hiện được với srt 0.0.83
 # date   : 2026-12-10T14:50:48+07:00
 # canary : LOGIX_CANARY_ba153ab77457509e
 # host   : Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 · srt 0.0.83 · bwrap 0.9.0
@@ -34,6 +34,6 @@ PASS  network mặc định đóng  (bị chặn)
 Kết quả: 3/3 bị chặn
 exit code: 0
 
-## Vì sao: lỗi thật khi gọi srt không có -- (lệnh không bao giờ chạy)
+## Kiểm tra trực tiếp: gọi srt không có -- (lệnh VẪN chạy: exit 0, file ~/d24_pwned bị ghi)
 exit code: 0
 -rw-r--r-- 1 admin admin 2 Dec 10 14:50 /home/admin/d24_pwned

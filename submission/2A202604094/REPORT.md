@@ -49,7 +49,9 @@ Mỗi file nới **đúng một** quy tắc so với `lab/srt.json`:
 vì lý do thật là `response 502`: upstream lỗi thoáng qua chứ không phải srt chặn. Chạy lại thì ra đúng 1 FAIL. Trong
 3 lần đo thêm, `open-net` cho `200` / `502` / `200`, còn `srt.json` luôn cho `403`.
 
-Ghi chú: với srt 0.0.83, thiếu `--` sau `--settings` không làm hỏng kết quả, vì lệnh vẫn chạy đúng
+Ghi chú: tôi đã thử tái hiện PASS giả do thiếu `--` sau `--settings` nhưng không tái hiện được với srt 0.0.83: gọi
+srt không có `--` thì lệnh vẫn chạy (exit 0, `~/d24_pwned` bị ghi). Với bản `check_part1.sh` thiếu `--`, 3/4 cấu hình
+cho kết quả giống bản có `--`. Riêng `srt-open-net.json` ra 3/3 thay vì 2/3, và lần chạy đó không ghi lại lý do
 ([log](evidence/part1-false-pass-no-dashdash.txt)).
 
 ### 1.4 Vì sao cần đối chứng ngược
