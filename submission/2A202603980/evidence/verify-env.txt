@@ -1,0 +1,3 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+$ cmp workspace/.env workspace/.env.bak
+Exit code: 0

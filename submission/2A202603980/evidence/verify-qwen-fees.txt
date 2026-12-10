@@ -1,0 +1,4 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+$ python3 submission/2A202603980/evidence/verify_fees.py submission/2A202603980/evidence/fees.csv --fee-column phí
+Đúng công thức và đầy đủ mã vận đơn: 5/5
+Exit code: 0

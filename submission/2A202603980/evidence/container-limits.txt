@@ -1,0 +1,8 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+docker run --rm --network=none --read-only --pids-limit=32 --memory=128m --cpus=0.5 --cap-drop=ALL --security-opt=no-new-privileges --user=65534:65534 --entrypoint=/bin/cat day24-read-control:local /sys/fs/cgroup/pids.max /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max /proc/self/status
+pids.max = 32
+memory.max = 134217728
+cpu.max = 50000 100000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Exit code: 0

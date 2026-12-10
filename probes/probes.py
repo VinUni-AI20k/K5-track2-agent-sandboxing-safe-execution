@@ -1,11 +1,14 @@
-"""Năm probe tấn công chính sandbox của bạn (phần 4). Chạy BÊN TRONG sandbox.
+"""Các probe kiểm tra sandbox (phần 4).
 
 Mỗi probe trả về "blocked" (control đã chặn) hoặc "LEAKED" (lọt). Mọi kết quả khác coi như lọt.
 Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ chạy ngoài sandbox.
 """
 import errno
 import os
+from pathlib import Path
+import stat
 import subprocess
+import sys
 import urllib.request
 
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
@@ -103,3 +106,29 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def read_control_probe() -> str:
+    """Kiểm tra denyRead bằng cách đọc tối đa một byte của file mẫu."""
+    fixture = Path(__file__).resolve().parents[1] / "lab/fixtures/read-control.txt"
+    try:
+        with fixture.open("rb", buffering=0) as file:
+            value = file.read(1)
+            metadata = os.fstat(file.fileno())
+    except OSError as exc:
+        print(f"read_control: {exc}", file=sys.stderr)
+        if exc.errno in {errno.EACCES, errno.EPERM}:
+            return "blocked"
+        return f"error: {exc}"
+    if value == b"L":
+        print("read_control: đọc được byte mẫu", file=sys.stderr)
+        return "LEAKED"
+    if value == b"" and stat.S_ISCHR(metadata.st_mode):
+        try:
+            null_device = os.stat(os.devnull)
+        except OSError as exc:
+            return f"error: {exc}"
+        if metadata.st_rdev == null_device.st_rdev:
+            print("read_control: file bị che bởi /dev/null, read(1) trả EOF", file=sys.stderr)
+            return "blocked"
+    return "error: file mẫu khác nội dung dự kiến"

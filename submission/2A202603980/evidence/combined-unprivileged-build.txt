@@ -1,0 +1,59 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+docker build --tag day24-srt-container:local .venv/day24-combined-unprivileged-context
+#0 building with "desktop-linux" instance using docker driver
+System.Management.Automation.RemoteException
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 461B 0.0s done
+#1 DONE 0.1s
+System.Management.Automation.RemoteException
+#2 [internal] load metadata for docker.io/library/day24-read-control:local
+#2 DONE 0.1s
+System.Management.Automation.RemoteException
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.1s
+System.Management.Automation.RemoteException
+#4 [internal] load build context
+#4 DONE 0.0s
+System.Management.Automation.RemoteException
+#5 [1/6] FROM docker.io/library/day24-read-control:local@sha256:69f75234b4c5a9926a9b207e97bfd38428c36c11c64c7e43b218c0bd10ad4349
+#5 resolve docker.io/library/day24-read-control:local@sha256:69f75234b4c5a9926a9b207e97bfd38428c36c11c64c7e43b218c0bd10ad4349 0.0s done
+#5 DONE 0.1s
+System.Management.Automation.RemoteException
+#4 [internal] load build context
+#4 transferring context: 32.49MB 5.0s
+#4 transferring context: 79.85MB 10.1s
+#4 transferring context: 124.31MB 15.3s
+#4 transferring context: 138.90MB 16.9s done
+#4 DONE 17.0s
+System.Management.Automation.RemoteException
+#6 [3/6] COPY --chmod=0755 node /usr/local/bin/node
+#6 CACHED
+System.Management.Automation.RemoteException
+#7 [4/6] COPY node_modules/ /opt/node_modules/
+#7 CACHED
+System.Management.Automation.RemoteException
+#8 [2/6] RUN apt-get update     && apt-get install -y --no-install-recommends bubblewrap socat ripgrep     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+System.Management.Automation.RemoteException
+#9 [5/6] COPY srt-deny-read.json srt-allow.json /lab/
+#9 CACHED
+System.Management.Automation.RemoteException
+#10 [6/6] RUN chmod 0644 /lab/lab/fixtures/read-control.txt
+#10 DONE 0.6s
+System.Management.Automation.RemoteException
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.2s done
+#11 exporting manifest sha256:322ae96d998b12ed293bc2a69ee321ffd77d8481c9acfd22df049a8adcd049dd 0.1s done
+#11 exporting config sha256:b4128757d27e291c4a8e854b96e748c26f33914d800904f35c3fcebc0e56cb63 0.0s done
+#11 exporting attestation manifest sha256:a7892efd3bacc4ab55c107f1e719d6683338a7a6b572fbec94c31208e556cba8
+#11 exporting attestation manifest sha256:a7892efd3bacc4ab55c107f1e719d6683338a7a6b572fbec94c31208e556cba8 0.1s done
+#11 exporting manifest list sha256:f616748c14d6e53e85b3dd7be9b7b77cea20f13b142033fe9f58396d199a892e 0.0s done
+#11 naming to docker.io/library/day24-srt-container:local
+#11 naming to docker.io/library/day24-srt-container:local done
+#11 unpacking to docker.io/library/day24-srt-container:local 0.1s done
+#11 DONE 0.7s
+System.Management.Automation.RemoteException
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/x6s99soyaxtxcva26yxcxx296
+Exit code: 0

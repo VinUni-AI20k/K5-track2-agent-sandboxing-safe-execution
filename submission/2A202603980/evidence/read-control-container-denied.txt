@@ -1,0 +1,7 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+docker run --rm --network=none --read-only --pids-limit=32 --memory=128m --cpus=0.5 --cap-drop=ALL --security-opt=no-new-privileges --user=65534:65534 day24-read-control:local
+{
+  "read_control": "blocked"
+}
+read_control: [Errno 13] Permission denied: '/lab/lab/fixtures/read-control.txt'
+Exit code: 0

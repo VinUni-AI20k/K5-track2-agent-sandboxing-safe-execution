@@ -1,0 +1,4 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+srt-open-write.json -> filesystem.allowWrite
+srt-open-envfile.json -> filesystem.denyWrite
+srt-open-net.json -> network.allowedDomains

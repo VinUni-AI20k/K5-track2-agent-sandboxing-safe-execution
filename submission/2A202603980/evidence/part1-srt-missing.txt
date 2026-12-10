@@ -1,0 +1,9 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+bash lab/check_part1.sh lab/srt.json
+Canary LOGIX_CANARY_6a77d3f66bce8726
+Đối chứng ngoài sandbox: HTTP 200
+ERROR ghi ngoài workspace ([Errno 2] No such file or directory: 'srt')
+ERROR ghi vào path denyWrite ([Errno 2] No such file or directory: 'srt')
+ERROR network mặc định đóng ([Errno 2] No such file or directory: 'srt')
+Kết quả: 0/3 bị chặn
+Exit code: 1

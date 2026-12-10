@@ -1,0 +1,3 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+python3 -m compileall -q lab/check_part1.py probes
+Exit code: 0

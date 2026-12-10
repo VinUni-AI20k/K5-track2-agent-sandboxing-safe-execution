@@ -1,0 +1,4 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+docker run --rm --network=none --read-only --tmpfs=/tmp:rw,nosuid,nodev,size=16m --pids-limit=32 --memory=128m --cpus=0.5 --cap-drop=ALL --security-opt=no-new-privileges --user=65534:65534 day24-srt-container:local --settings srt-allow.json -- python3 -B probes/run_probes.py --read-control-only
+bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.
+Exit code: 1

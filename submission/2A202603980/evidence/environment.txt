@@ -1,0 +1,9 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+bash -c uname\ -sr\;\ python3\ --version\;\ node\ --version\;\ srt\ --version\;\ bwrap\ --version\;\ command\ -v\ opa\;\ bwrap\ --ro-bind\ /\ /\ --\ /bin/true
+Linux 6.18.58.1-microsoft-standard-WSL2
+Python 3.14.4
+v22.16.0
+0.0.83
+bubblewrap 0.11.1
+/mnt/c/Users/LENOVO/Vin_AI_ThucChien/K5-L3L4-Track2-Day24-HoangTheDuyet-2A202603980-Agent-Sandboxing-Safe-Execution/.venv/bin/opa
+Exit code: 0

@@ -1,0 +1,7 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+srt --settings lab/srt-allow.json -- python3 probes/run_probes.py --read-control-only
+read_control: đọc được byte mẫu
+{
+  "read_control": "LEAKED"
+}
+Exit code: 0

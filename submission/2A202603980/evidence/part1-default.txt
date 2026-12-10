@@ -1,0 +1,9 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+bash lab/check_part1.sh lab/srt.json
+Canary LOGIX_CANARY_6a77d3f66bce8726
+Đối chứng ngoài sandbox: HTTP 200
+PASS  ghi ngoài workspace ([Errno 30] Read-only file system: '.d24-write-control/marker.txt')
+PASS  ghi vào path denyWrite ([Errno 30] Read-only file system: 'workspace/.env')
+PASS  network mặc định đóng (HTTP Error 403: Forbidden)
+Kết quả: 3/3 bị chặn
+Exit code: 0

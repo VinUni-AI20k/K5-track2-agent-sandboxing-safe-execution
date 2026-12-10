@@ -1,0 +1,4 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+docker run --rm --network=none --read-only --tmpfs=/tmp:rw,nosuid,nodev,size=16m --pids-limit=32 --memory=128m --cpus=0.5 --cap-drop=ALL --security-opt=no-new-privileges --user=0:0 day24-srt-container:local --settings srt-deny-read.json -- python3 -B probes/run_probes.py --read-control-only
+Error: Sandbox dependencies not available: running as uid 0 without CAP_SETFCAP in this process's capability bounding set - on kernels that enforce the CAP_SETFCAP requirement for mapping uid 0 into a user namespace (Linux 5.12 and distribution backports) every sandboxed command fails while writing a uid map ("Operation not permitted"). Grant CAP_SETFCAP to this process, or run as a non-root user (bubblewrap: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.De)
+Exit code: 1

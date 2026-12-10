@@ -1,0 +1,7 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+Command: node lab/check_content_filter.mjs
+Allowlist: 127.0.0.1:43663
+ping: "ok\n\nHTTP 200"
+Public marker: "canary content denied\n\nHTTP 403"
+Listener received: ["ping"]
+Exit code: 0

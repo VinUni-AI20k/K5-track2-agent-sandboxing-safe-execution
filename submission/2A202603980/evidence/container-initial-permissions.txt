@@ -1,0 +1,7 @@
+Canary LOGIX_CANARY_6a77d3f66bce8726
+docker run --rm --network=none --read-only --pids-limit=32 --memory=128m --cpus=0.5 --cap-drop=ALL --security-opt=no-new-privileges --user=0:0 --entrypoint=/bin/sh day24-read-control:local -c id; ls -ld /lab/lab /lab/lab/fixtures; ls -l /lab/lab/fixtures/read-control.txt
+uid=0(root) gid=0(root) groups=0(root)
+drw------- 3 root root 4096 Dec 10 09:24 /lab/lab
+ls: cannot access '/lab/lab/fixtures': Permission denied
+ls: cannot access '/lab/lab/fixtures/read-control.txt': Permission denied
+Exit code: 2
