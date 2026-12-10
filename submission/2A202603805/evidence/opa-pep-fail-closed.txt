@@ -1,0 +1,4 @@
+OPA /health returned 200 before requests.
+Input order: read shipments, read protected fixture, unlisted tool.
+OPA available: [True, False, False]
+OPA stopped:   [False, False, False]

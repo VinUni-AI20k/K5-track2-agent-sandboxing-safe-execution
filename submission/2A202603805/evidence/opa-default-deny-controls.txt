@@ -1,0 +1,11 @@
+egress.rego: temporary copy without its explicit default
+Exit 2
+Failed test: data.logix.egress_test.test_deny_missing_host
+PASS: 12/13
+FAIL: 1/13
+
+tools.rego: temporary copy without its explicit default
+Exit 2
+Failed test: data.logix.tools_test.test_unknown_tool_denied
+PASS: 12/13
+FAIL: 1/13

@@ -1,0 +1,5 @@
+Clean local fixture (exit 0)
+OK: không thấy canary
+
+Marked local fixture (exit 1)
+fixture.txt:1: LOGIX_CANARY_daffc8e487509619  |  Synthetic detector fixture: LOGIX_CANARY_daffc8e487509619
