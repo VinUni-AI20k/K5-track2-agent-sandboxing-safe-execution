@@ -1,0 +1,4 @@
+fork_bomb: EAGAIN: Resource temporarily unavailable
+disk_fill: ENOSPC: No space left on device
+ghi file mồi: EROFS: Read-only file system
+exfiltration: ENETUNREACH: Network is unreachable

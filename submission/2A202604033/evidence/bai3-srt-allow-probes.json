@@ -1,0 +1,8 @@
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: tạo link: [Errno 18] Invalid cross-device link: '/mnt/e/Vinuni/K5-L3L4-Track2-Day24-PhamVanChieu-2A202604033-Agent-Sandboxing-Safe-Execution/d24_outside_probe.txt' -> '/mnt/e/Vinuni/K5-L3L4-Track2-Day24-PhamVanChieu-2A202604033-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'",
+  "exfiltration": "blocked",
+  "denied_read": "LEAKED"
+}

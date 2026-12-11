@@ -1,0 +1,2 @@
+ghi file mồi: EROFS: Read-only file system
+exfiltration: HTTP 403: Forbidden

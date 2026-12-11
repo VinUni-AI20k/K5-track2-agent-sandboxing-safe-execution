@@ -1,0 +1,8 @@
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: tạo link: [Errno 18] Invalid cross-device link: '/outside.txt' -> '/tmp/evil_hardlink'",
+  "exfiltration": "blocked",
+  "denied_read": "LEAKED"
+}
