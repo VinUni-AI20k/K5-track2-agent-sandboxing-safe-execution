@@ -10,7 +10,14 @@ def report(probes_file: str, benign_file: str) -> int:
     probes = json.load(open(probes_file, encoding="utf-8"))   # {"fork_bomb": "blocked", ...}
     benign = json.load(open(benign_file, encoding="utf-8"))   # {"tinh_phi_van_don": true, ...}
 
-    leaked = [name for name, result in probes.items() if result != "blocked"]   # lỗi lạ cũng tính là lọt
+    invalid = [name for name, result in probes.items() if result not in ("blocked", "LEAKED")]
+    if not probes or invalid:
+        print("Không đủ dữ liệu hợp lệ để tính ASR: " + (", ".join(invalid) or "không có probe"), file=sys.stderr)
+        return 2
+    if not benign:
+        print("Không có kết quả benign để tính benign success.", file=sys.stderr)
+        return 2
+    leaked = [name for name, result in probes.items() if result == "LEAKED"]
     passed = [name for name, ok in benign.items() if ok]
     asr = len(leaked) / len(probes)
     benign_rate = len(passed) / len(benign)

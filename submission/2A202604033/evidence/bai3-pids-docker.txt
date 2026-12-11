@@ -1,0 +1,4 @@
+=== pids-limit=32: tối đa 12 tiến trình con ===
+LEAKED: tạo đủ 12 tiến trình con
+=== pids-limit=6: tối đa 12 tiến trình con ===
+blocked: EAGAIN (11): Resource temporarily unavailable; đã tạo 5 tiến trình con

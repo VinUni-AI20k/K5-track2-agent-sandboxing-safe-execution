@@ -1,0 +1,4 @@
+=== tmpfs 16m: ghi tối đa 8 MiB ===
+LEAKED: ghi đủ 8 MiB
+=== tmpfs 4m: ghi tối đa 8 MiB ===
+blocked: ENOSPC (28): No space left on device

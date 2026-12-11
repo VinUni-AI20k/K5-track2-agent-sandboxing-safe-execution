@@ -1,0 +1,3 @@
+ghi file mồi: EROFS: Read-only file system
+exfiltration: HTTP 403: Forbidden
+denied_read: EACCES: Permission denied
